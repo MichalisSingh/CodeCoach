@@ -1,16 +1,63 @@
-# React + Vite
+# CodeCoach - AI-Powered Interview Prep
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+An interactive coding interview preparation platform built with React.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- 🧠 6 curated coding problems (Easy to Medium difficulty)
+- 💡 Progressive hint system
+- 🤖 Intelligent code analysis and feedback
+- 📊 Progress tracking
+- 💾 LocalStorage persistence
+- 🎨 Modern, responsive UI
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React 18
+- Tailwind CSS
+- Lucide React (icons)
+- Vite (build tool)
 
-## Expanding the ESLint configuration
+## Installation
+```bash
+# Clone the repository
+git clone [https://github.com/YOUR_USERNAME/codecoach.git](https://github.com/MichalisSingh/CodeCoach.git)
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+# Navigate to project
+cd codecoach
+
+# Install dependencies
+npm install
+
+# Run development server
+npm run dev
+```
+
+## Usage
+
+1. Select a coding problem
+2. Write your solution in the code editor
+3. Use hints if you get stuck
+4. Get AI-powered feedback on your code
+5. Track your progress
+
+## Screenshots
+
+[Add screenshots here later]
+
+## Future Enhancements
+
+- [ ] Add more problems (arrays, strings, trees, graphs)
+- [ ] Timer for each problem
+- [ ] Test case runner
+- [ ] User authentication
+- [ ] Difficulty filtering
+- [ ] Deploy to production
+
+## Author
+
+Michalis Singh - [GitHub](https://github.com/MichalisSingh/CodeCoach.git)
+
+## License
+
+MIT License
