@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Lightbulb, Send, RotateCcw, Code, Target, Clock, TrendingUp, CheckCircle } from 'lucide-react';
 
 const SAMPLE_PROBLEMS = [
@@ -126,7 +126,7 @@ export default function CodeCoach() {
   );
   const [code, setCode] = useState(() =>
     loadFromLocalStorage('code', '// Write your solution here\n\n')
-);
+  );
   const [feedback, setFeedback] = useState('');
   const [hints, setHints] = useState(() =>
     loadFromLocalStorage('hints', [])
@@ -139,6 +139,34 @@ export default function CodeCoach() {
   const [hintIndex, setHintIndex] = useState(() =>
     loadFromLocalStorage('hintIndex', 0)
   );
+  
+  // Save to localStorage whenever these values change
+  useEffect(() => {
+    saveToLocalStorage('currentProblem', currentProblem);
+  }, [currentProblem]);
+
+  useEffect(() => {
+    saveToLocalStorage('code', code);
+  }, [code]);
+
+  useEffect(() => {
+    saveToLocalStorage('hints', hints);
+  }, [hints]);
+
+  useEffect(() => {
+    saveToLocalStorage('solvedCount', solvedCount);
+  }, [solvedCount]);
+  
+  useEffect(() => {
+    saveToLocalStorage('hintIndex', hintIndex);
+  }, [hintIndex]);
+
+  const clearProgress = () => {
+    if (window.confirm("Are you sure you want to clear your progress? This cannot be undone.")) {
+      localStorage.clear();
+      window.location.reload();
+    }
+  };
 
   const getHint = () => {
     if (hintIndex < currentProblem.hints.length) {
@@ -296,6 +324,15 @@ export default function CodeCoach() {
               <div className="text-sm text-purple-200">Hints Used</div>
               <div className="text-2xl font-bold">{hints.length}</div>
             </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={clearProgress}
+              className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg text-sm font-medium transition-colors flex items-center gap-2"
+              >
+                <RotateCcw size={16} />
+                Clear Progress
+              </button>
           </div>
         </div>
 
