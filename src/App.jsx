@@ -8,8 +8,14 @@ const SAMPLE_PROBLEMS = [
     difficulty: "Easy",
     description: "Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.",
     examples: [
-      { input: "nums = [2,7,11,15], target = 9", output: "[0,1]" },
-      { input: "nums = [3,2,4], target = 6", output: "[1,2]" }
+      { 
+        input: "nums = [2,7,11,15], target = 9", 
+        output: "[0,1]"
+      },
+      { 
+        input: "nums = [3,2,4], target = 6", 
+        output: "[1,2]"
+      }
     ],
     constraints: ["2 <= nums.length <= 10^4", "-10^9 <= nums[i] <= 10^9", "Only one valid answer exists"],
     hints: [
@@ -24,9 +30,18 @@ const SAMPLE_PROBLEMS = [
     difficulty: "Easy",
     description: "Given a string s containing just the characters '(', ')', '{', '}', '[' and ']', determine if the input string is valid. An input string is valid if: Open brackets must be closed by the same type of brackets, and open brackets must be closed in the correct order.",
     examples: [
-      { input: 's = "()"', output: "true" },
-      { input: 's = "()[]{}"', output: "true" },
-      { input: 's = "(]"', output: "false" }
+      { 
+        input: 's = "()"',
+        output: "true"
+      },
+      { 
+        input: 's = "()[]{}"',
+        output: "true" 
+      },
+      { 
+        input: 's = "(]"',
+        output: "false"
+      }
     ],
     constraints: ["1 <= s.length <= 10^4", "s consists of parentheses only '()[]{}'"],
     hints: [
@@ -41,8 +56,14 @@ const SAMPLE_PROBLEMS = [
     difficulty: "Easy",
     description: "Given the head of a singly linked list, reverse the list, and return the reversed list.",
     examples: [
-      { input: "head = [1,2,3,4,5]", output: "[5,4,3,2,1]" },
-      { input: "head = [1,2]", output: "[2,1]" }
+      { 
+        input: "head = [1,2,3,4,5]",
+        output: "[5,4,3,2,1]"
+      },
+      {
+        input: "head = [1,2]", 
+        output: "[2,1]"
+      }
     ],
     constraints: ["The number of nodes in the list is the range [0, 5000]", "-5000 <= Node.val <= 5000"],
     hints: [
@@ -57,8 +78,14 @@ const SAMPLE_PROBLEMS = [
     difficulty: "Medium",
     description: "Given an integer array nums, find the contiguous subarray (containing at least one number) which has the largest sum and return its sum.",
     examples: [
-      { input: "nums = [-2,1,-3,4,-1,2,1,-5,4]", output: "6 (subarray [4,-1,2,1])" },
-      { input: "nums = [1]", output: "1" }
+      { 
+        input: "nums = [-2,1,-3,4,-1,2,1,-5,4]",
+        output: "6 (subarray [4,-1,2,1])"
+      },
+      { 
+        input: "nums = [1]",
+        output: "1"
+      }
     ],
     constraints: ["1 <= nums.length <= 10^5", "-10^4 <= nums[i] <= 10^4"],
     hints: [
@@ -73,8 +100,14 @@ const SAMPLE_PROBLEMS = [
     difficulty: "Easy",
     description: "You are given the heads of two sorted linked lists list1 and list2. Merge the two lists in a one sorted list. The list should be made by splicing together the nodes of the first two lists.",
     examples: [
-      { input: "list1 = [1,2,4], list2 = [1,3,4]", output: "[1,1,2,3,4,4]" },
-      { input: "list1 = [], list2 = []", output: "[]" }
+      { 
+        input: "list1 = [1,2,4], list2 = [1,3,4]",
+        output: "[1,1,2,3,4,4]"
+      },
+      { 
+        input: "list1 = [], list2 = []",
+        output: "[]" 
+      }
     ],
     constraints: ["The number of nodes in both lists is in the range [0, 50]", "-100 <= Node.val <= 100"],
     hints: [
@@ -89,8 +122,14 @@ const SAMPLE_PROBLEMS = [
     difficulty: "Easy",
     description: "Given an integer array nums, return true if any value appears at least twice in the array, and return false if every element is distinct.",
     examples: [
-      { input: "nums = [1,2,3,1]", output: "true" },
-      { input: "nums = [1,2,3,4]", output: "false" }
+      { 
+        input: "nums = [1,2,3,1]",
+        output: "true"
+      },
+      { 
+        input: "nums = [1,2,3,4]",
+        output: "false"
+      }
     ],
     constraints: ["1 <= nums.length <= 10^5", "-10^9 <= nums[i] <= 10^9"],
     hints: [
@@ -98,7 +137,198 @@ const SAMPLE_PROBLEMS = [
       "A Set is perfect for this! As you iterate through the array, add each number to the Set.",
       "Before adding, check if the number already exists in the Set. If it does, you've found a duplicate!"
     ]
+  },
+  {
+    id: 7,
+    title: "Best Time to Buy and Sell Stock",
+    difficulty: "Easy",
+    description: "You are given an array prices where prices[i] is the price of a given stock on the ith day. You want to maximize your profit by choosing a single day to buy one stock and choosing a different day in the future to sell that stock. Return the maximum profit you can achieve from this transaction. If you cannot achieve any profit, return 0.",
+    examples: [
+      { 
+        input: "prices = [7,1,5,3,6,4]",
+        output: "5 (buy on day 2 at price 1, sell on day 5 at price 6)"
+      },
+      { 
+        input: "prices = [7,6,4,3,1]",
+        output: "0 (no profit is possible)"
+      }
+    ],
+    constraints: ["1 <= prices.length <= 10^5", "0 <= prices[i] <= 10^4"],
+    hints: [
+      "Think about tracking the minimum price seen so far as you iterate through the array. ",
+      "As you iterate through the prices, update the minimum price when you find a new lower price.",
+      "Calculate the potential profit at each price by subtracting the minimum price from the current price, and update the maximum profit if this potential profit is higher."
+    ]
+  },
+  {
+    id: 8,
+    title: "Product of Array Except Self",
+    difficulty: "Medium",
+    description: "Given an integer array nums, return an array answer such that answer[i] is equal to the product of all the elements of nums except nums[i]. The product of any prefix or suffix of nums is guaranteed to fit in a 32-bit integer. You must write an algorithm that runs in O(n) time and without using the division operation.",
+    examples: [
+      {
+        input: "nums = [1,2,3,4]",
+        output: "[24,12,8,6]"
+      },
+      {
+        input: "nums = [-1,1,0,-3,3]",
+        output: "[0,0,9,0,0]"
+      }
+    ],
+    constraints: ["2 <= nums.length <= 10^5", "-30 <= nums[i] <= 30", "The product of any prefix or suffix of nums is guaranteed to fit in a 32-bit integer."],
+    hints: [
+      "Think about the products to the left and right of each index separately.",
+      "First pass: calculate the product of all elements to the left of all positions.",
+      "Second pass: calculate the product of all elements to the right of all positions.",
+      "Multiply the left and right products for each index to get the final result. This gives you o(n) time with o(1) extra space (excluding the output array)."
+    ]
+  },
+  {
+    id: 9,
+    title: "Find Minimum in Rotated Sorted Array",
+    difficulty: "Medium",
+    description: "Suppose an array of length n sorted in ascending order is rotated between 1 and n times. For example, the array nums = [0,1,2,4,5,6,7] might become: [4,5,6,7,0,1,2] if it was rotated 4 times, or {0,1,2,4,5,6,7} if it was rotated 7 times.Notice that rotating an array [a[0], a[1], a[2], ..., a[n-1]] 1 time results in the array [a[n-1], a[0], a[1], a[2], ..., a[n-2]]. Given the sorted rotated array nums of unique elements, return the minimum element of this array. You must write an algorithm that runs in O(log n) time.",
+    examples: [
+      { 
+        input: "nums = [3,4,5,1,2]",
+        output: "1",
+        explanation: "The original array was [1,2,3,4,5] rotated 3 times."
+      },
+      {
+        input: "nums = [4,5,6,7,0,1,2]",
+        output: "0",
+        explanation: "The original array was [0,1,2,4,5,6,7] and it was rotated 4 times."
+      }
+    ],
+    constraints: [
+      "n == nums.length",
+      "1 <= n <= 5000",
+      "-5000 <= nums[i] <= 5000",
+      "All the integers of nums are unique.",
+      "nums is sorted and rotated between 1 and n times."
+    ],
+    hints: [
+      "Since the array was originally sorted, you can use a modified binary search to find the minimum element in O(log n) time.",
+      "Check the middle element of the current search range. If it's greater than the rightmost element, the minimum must be to the right; otherwise, it's to the left.",
+      "Continue narrowing down the search range until you find the minimum element."
+    ]
+  },
+
+  // ======================= STRINGS =======================
+  {
+    id: 10,
+    title: "Valid Anagram",
+    difficulty: "Easy",
+    description: "Given two strings s and t, return true if t is an anagram of s, and false otherwise. An Anagram is a word or phrase formed by rearranging the letters of a different word or phrase, typically using all the original letters exactly once.",
+    examples: [
+      { input: 's = "anagram", t = "nagaram"',
+        output: "true" 
+      },
+      { input: 's = "rat", t = "car"',
+        output: "false" 
+      }
+    ],
+    constraints: [
+      "1 <= s.length, t.length <= 5 * 10^4",
+      "s and t consist of lowercase English letters."
+    ],
+    hints: [
+      "If the lengths of the two strings are different, they cannot be anagrams.",
+      "You could sort both strings and compare them - this works but isn't the most efficient.",
+      "A better approach: use a hash map to count the frequency of each character in both strings, then comapre the counts. This gives O(n) time complexity."
+    ]
+  },
+  {
+    id: 11,
+    title: "Longest Substring Without Repeating Characters",
+    difficulty: "Medium",
+    description: "Given a string s, find the length of the longest substring without repeating characters.",
+    examples: [
+      { input: 's = "abcabcbb"',
+        output: "3 (substring 'abc')",
+        explanation: "The answer is 'abc', with the length of 3." 
+      },
+      { input: 's = "bbbbb"',
+        output: "1 (substring 'b')",
+        explanation: "The answer is 'b', with the length of 1." 
+      },
+      { input: 's = "pwwkew"',
+        output: "3 (substring 'wke')",
+        explanation: "The answer is 'wke', with the length of 3. Note that the answer must be a substring, 'pwke' is a subsequence and not a substring." 
+      }
+    ],
+    constraints: [
+      "0 <= s.length <= 50,000",
+      "s consists of English letters, digits, symbols and spaces."
+    ],
+    hints: [
+      "Use the sliding window technique with two pointers (left and right).",
+      "Keep a hash map to track character in the current window.",
+      "When you encounter a duplicate, move the left pointer forward until the duplicate is removed. Track the maximum window size as you go."
+
+    ]
+  },
+  {
+    id: 12,
+    title: "Group Anagrams",
+    difficulty: "Medium",
+    description: "Given an array of strings strs, group the anagrams together. You can return the answer in any order. An Anagram is a word or phrase formed by rearranging the letters of a different word or phrase, typically using all the original letters exactly once.",
+    examples: [
+      {
+        input: 'strs = ["eat","tea","tan","ate","nat","bat"]',
+        output: '[["bat"],["nat","tan"],["ate","eat","tea"]]'
+      },
+      {
+        input: 'strs = [""]',
+        output: '[[""]]'
+      },
+      {
+        input: 'strs = ["a"]',
+        output: '[["a"]]'
+      }
+    ],
+    constraints: [
+      "1 <= strs.length <= 10,000",
+      "0 <= strs[i].length <= 100",
+      "strs[i] consists of lowercase English letters."
+    ],
+    hints: [
+      "Anagrams will ahve the same characters when sorted. For example, 'eat' and 'tea' both become 'aet' when sorted.",
+      "Use a hash map where the key is the sorted string and the value is an array of strings that are anagrams of each other.",
+      "Iterate through the input array, sort each string, and add it to the corresponding group in the hash map."
+    ]
+  },
+
+  // ======================= TREES =======================
+
+  {
+    id: 13,
+    title: "Maximum Depth of Binary Tree",
+    difficulty: "Easy",
+    description: "Given the root of a binary tree, return its maximum depth. A binary tree's maximum depth is the number of nodes along the longest path from the root node down to the farthest leaf node.",
+    examples: [
+      {
+        input: "root = [3,9,20,null,null,15,7]",
+        output: "3",
+        explanation: "The tree has a maximum depth of 3 (path: 3 -> 20 -> 15 or 3 -> 20 -> 7)."
+      },
+      {
+        input: "root = [1,null,2]",
+        output: "2",
+        explanation: "The tree has a maximum depth of 2 (path: 1 -> 2)."
+      },
+    ],
+    constraints: [
+      "The number of nodes in the tree is in the range [0, 10,000].",
+      "-100 <= Node.val <= 100"
+    ],
+    hints: [
+      "This is a classic recursion problem. Think about the base case: what's the depth of an empty tree?",
+      "The depth of a tree is 1 + the maximum depth of its left and right subtrees.",
+      ""
+    ]
   }
+
 ];
 
 const saveToLocalStorage = (key, value) => {
