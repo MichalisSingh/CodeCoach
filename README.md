@@ -14,6 +14,7 @@ step-by-step algorithm visualizers and spaced-repetition reviews. All in the bro
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white&style=flat-square)
 ![CodeMirror](https://img.shields.io/badge/CodeMirror-6-D30707?style=flat-square)
 ![Version](https://img.shields.io/badge/version-2.0.0-8b5cf6?style=flat-square)
+[![License: MIT](https://img.shields.io/badge/license-MIT-22c55e?style=flat-square)](LICENSE)
 
 [Features](#-features) · [Screenshots](#-screenshots) · [Getting started](#-getting-started) · [How it works](#-how-it-works) · [Roadmap](#-roadmap)
 
@@ -207,4 +208,4 @@ Add an entry to `src/data/problems.js` with `functionName`, `params` (with types
 
 ## 📄 License
 
-MIT
+[MIT](LICENSE) © 2026 Michalis Singh
