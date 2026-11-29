@@ -160,6 +160,11 @@ kbd {
 /* Decorative bars on the home page */
 @keyframes cc-bar { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.55); } }
 
+/* Brackets' entrance on the home page */
+@keyframes cc-enter-side { from { transform: translateX(min(45vw, 520px)); } to { transform: translateX(0); } }
+@keyframes cc-enter-up { from { opacity: 0; transform: translateY(24px) scale(0.6); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes cc-hop { 0%, 100% { transform: translateY(0) scale(1, 1); } 35% { transform: translateY(-14px) scale(0.95, 1.06); } 75% { transform: translateY(0) scale(1.08, 0.92); } }
+
 /* Typing caret for the landing page demo */
 .cc-caret { display: inline-block; width: 0.55ch; height: 1.1em; vertical-align: -0.15em; background: var(--color-violet-400); animation: cc-caret 1s steps(1) infinite; }
 @keyframes cc-caret { 50% { opacity: 0; } }

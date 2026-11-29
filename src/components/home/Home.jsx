@@ -23,6 +23,7 @@ import { computeStats } from '../../lib/stats';
 import { upNext } from '../../lib/nextStep';
 import { problemHref } from '../../hooks/useHashRoute';
 import { MascotFigure } from '../mascot/MascotFigure';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { HeroDemo } from './HeroDemo';
 
 // Fades sections in as they scroll into view (no-op under reduced motion via CSS).
@@ -365,14 +366,17 @@ function MeetMascot() {
     ['celebrate', 'All tests pass!'],
   ];
   return (
-    <section className="border-y border-line bg-panel/60 py-20">
+    <section className="overflow-x-clip border-y border-line bg-panel/60 py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <Reveal>
-          <SectionTitle eyebrow="Your coach" title={`Meet ${MASCOT_NAME}`}>
-            Our logo, come to life. {MASCOT_NAME} keeps you company in every exercise like a calm pair-programmer: it
-            heads back to its spot while you code, and it's there when you're stuck.
-          </SectionTitle>
-        </Reveal>
+        <div className="relative">
+          <Greeter />
+          <Reveal>
+            <SectionTitle eyebrow="Your coach" title={`Meet ${MASCOT_NAME}`}>
+              Our logo, come to life. {MASCOT_NAME} keeps you company in every exercise like a calm pair-programmer: it
+              heads back to its spot while you code, and it's there when you're stuck.
+            </SectionTitle>
+          </Reveal>
+        </div>
 
         <div className="mt-12 grid items-center gap-10 lg:grid-cols-2">
           <Reveal>
@@ -427,6 +431,129 @@ function MeetMascot() {
         </div>
       </div>
     </section>
+  );
+}
+
+const GREET_LINES = [
+  `Hi, I'm ${MASCOT_NAME}! I'll be around if you get stuck.`,
+  'Psst: in the exercises you can pick me up and throw me.',
+  "I don't bite. I only byte.",
+  'Ready when you are. Pick a problem!',
+];
+
+// Entrance animations, shared by the CSS and the walk-phase timer.
+const ENTRANCES = {
+  side: { ms: 1100, animation: 'cc-enter-side 1100ms cubic-bezier(.25,.8,.35,1) both' },
+  up: { ms: 450, animation: 'cc-enter-up 450ms cubic-bezier(.3,1.4,.5,1) both' },
+  none: { ms: 0, animation: undefined },
+};
+
+// Brackets walks in from the side (pops up on small screens) the first time the
+// "Meet Brackets" heading scrolls fully into view, waves, and says hello. Click for more.
+function Greeter() {
+  const ref = useRef(null);
+  const timers = useRef([]);
+  const wide = useMediaQuery('(min-width: 1024px)');
+  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const env = useRef({ wide, reduced });
+  const [phase, setPhase] = useState('hidden'); // hidden | walk | wave | rest
+  const [entrance, setEntrance] = useState('none'); // locked in when the greeting starts
+  const [line, setLine] = useState(0);
+  const [bubble, setBubble] = useState(false);
+  const [bounce, setBounce] = useState(0);
+
+  useEffect(() => {
+    env.current = { wide, reduced };
+  }, [wide, reduced]);
+
+  const later = (ms, fn) => timers.current.push(setTimeout(fn, ms));
+  const clearTimers = () => {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+  };
+
+  const greet = (walkMs) => {
+    clearTimers();
+    later(walkMs, () => {
+      setPhase('wave');
+      setBubble(true);
+    });
+    later(walkMs + 2400, () => setPhase('rest'));
+    later(walkMs + 5200, () => setBubble(false));
+  };
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const start = () => {
+      const { wide: w, reduced: r } = env.current;
+      const kind = r ? 'none' : w ? 'side' : 'up';
+      setEntrance(kind);
+      setPhase(ENTRANCES[kind].ms ? 'walk' : 'wave');
+      greet(ENTRANCES[kind].ms);
+    };
+    if (typeof IntersectionObserver === 'undefined') {
+      start();
+      return clearTimers;
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        // isIntersecting flips true on the first pixel; wait until fully in view.
+        if (!entry.isIntersecting || entry.intersectionRatio < 0.99) return;
+        io.disconnect();
+        start();
+      },
+      { threshold: [0, 1], rootMargin: '0px 0px -25% 0px' },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      clearTimers();
+    };
+    // start/greet only use refs and state setters
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const onClick = () => {
+    if (phase === 'hidden' || phase === 'walk') return;
+    setLine((l) => (l + 1) % GREET_LINES.length);
+    setBounce((b) => b + 1);
+    setPhase('wave');
+    greet(0);
+  };
+
+  const shown = phase !== 'hidden';
+  const mood = phase === 'wave' ? 'wave' : phase === 'rest' ? 'happy' : 'idle';
+
+  return (
+    <div
+      ref={ref}
+      style={shown ? { animation: ENTRANCES[entrance].animation } : undefined}
+      className={`relative z-10 mx-auto mb-6 flex w-fit items-center gap-3 lg:absolute lg:top-2 lg:left-[calc(50%+22rem)] lg:mb-0 ${shown ? '' : 'invisible'}`}
+    >
+      <button
+        type="button"
+        onClick={onClick}
+        aria-label={`Say hi to ${MASCOT_NAME}`}
+        className="shrink-0 rounded-2xl text-violet-500 outline-none transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-violet-500"
+      >
+        <span key={bounce} className={`block ${bounce && !reduced ? 'animate-[cc-hop_0.5s_ease-out]' : ''}`}>
+          <MascotFigure mood={mood} size={wide ? 84 : 64} walking={phase === 'walk' && entrance === 'side'} />
+        </span>
+      </button>
+      {/* Text stays rendered so the bubble fades out with its message and keeps its size. */}
+      <p
+        aria-hidden="true"
+        className={`w-52 rounded-2xl border border-violet-500/30 bg-panel px-3.5 py-2 text-sm shadow-lg shadow-violet-500/10 transition-all duration-300 lg:absolute lg:right-0 lg:bottom-full lg:mb-2 lg:w-56 ${
+          bubble ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-1 opacity-0'
+        }`}
+      >
+        {GREET_LINES[line]}
+      </p>
+      <span className="sr-only" aria-live="polite">
+        {bubble ? `${MASCOT_NAME}: ${GREET_LINES[line]}` : ''}
+      </span>
+    </div>
   );
 }
 
