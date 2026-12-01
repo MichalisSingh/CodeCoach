@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useProgress } from '../../context/progress';
 import { MASCOT_NAME } from '../../data/mascotLines';
-import { PHYS, jumpVelocity, stepAir, stepWalk, supported, throwVelocity } from '../../lib/companionPhysics';
+import { PHYS, followSurface, jumpVelocity, stepAir, stepWalk, supported, throwVelocity } from '../../lib/companionPhysics';
 import { MascotFigure } from './MascotFigure';
 import { CoachBubble } from './CoachBubble';
 
@@ -145,7 +145,11 @@ export function Companion({ coach }) {
       s.frame += 1;
       const W = window.innerWidth;
       const H = window.innerHeight;
-      if (s.frame % 30 === 0) s.world = collectSurfaces();
+      // Re-measure every frame while standing or walking so Brackets rides along when a
+      // pane is resized; otherwise twice a second is enough.
+      const grounded = s.phase === 'stand' || s.phase === 'walk';
+      if (grounded || s.frame % 30 === 0) s.world = collectSurfaces();
+      if (grounded && s.surface) ({ body: s.body, surface: s.surface } = followSurface(s.body, s.surface, s.world.surfaces));
       const bounds = { left: 0, right: W, top: TOP };
       const { coach: c } = live.current;
 
