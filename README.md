@@ -9,10 +9,10 @@
 30 JavaScript problems with instant tests, hints that nudge instead of spoil,<br />
 step-by-step algorithm visualizers and spaced-repetition reviews. All in the browser, no sign-up.
 
-![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white&style=flat-square)
-![Vite](https://img.shields.io/badge/Vite-7-646CFF?logo=vite&logoColor=white&style=flat-square)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white&style=flat-square)
-![CodeMirror](https://img.shields.io/badge/CodeMirror-6-D30707?style=flat-square)
+**[Try it live →](https://michalissingh.github.io/CodeCoach/)**
+
+React 19 · Vite 7 · Tailwind CSS 4 · CodeMirror 6 · Web Workers
+
 ![Version](https://img.shields.io/badge/version-2.0.0-8b5cf6?style=flat-square)
 [![License: MIT](https://img.shields.io/badge/license-MIT-22c55e?style=flat-square)](LICENSE)
 
@@ -196,11 +196,7 @@ Add an entry to `src/data/problems.js` with `functionName`, `params` (with types
 
 ## 🗺️ Roadmap
 
-- [ ] More languages (Python via Pyodide)
-- [ ] Graph (BFS/DFS) and dynamic-programming table visualizers
-- [ ] Mock-interview mode with a countdown and no hints
-- [ ] Optional LLM-powered code review
-- [ ] Accounts and cloud sync
+**Next up:** Python via Pyodide, graph and DP visualizers, a mock-interview mode, optional LLM code review, and accounts with cloud sync.
 
 ## 👤 Author
 
