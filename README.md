@@ -92,6 +92,12 @@ Arrays & Hashing, Two Pointers, Sliding Window, Stack, Binary Search, Linked Lis
 <td align="center"><sub><b>Sorting visualizer</b>: every comparison and swap, narrated</sub></td>
 <td align="center"><sub><b>BST visualizer</b>: insert, search and traversals (light theme)</sub></td>
 </tr>
+<tr>
+<td colspan="2" align="center"><img src="docs/screenshots/problems.png" alt="Problem list with topic filters, difficulty and status filters, and solved progress" width="75%" /></td>
+</tr>
+<tr>
+<td colspan="2" align="center"><sub><b>Problems</b>: 30 problems across 12 patterns, with search, filters and a random pick</sub></td>
+</tr>
 </table>
 
 <details>
