@@ -13,6 +13,7 @@ step-by-step algorithm visualizers and spaced-repetition reviews. All in the bro
 
 React 19 · Vite 7 · Tailwind CSS 4 · CodeMirror 6 · Web Workers
 
+[![Deploy](https://img.shields.io/github/actions/workflow/status/MichalisSingh/CodeCoach/deploy.yml?branch=main&label=deploy&style=flat-square)](https://github.com/MichalisSingh/CodeCoach/actions/workflows/deploy.yml)
 ![Version](https://img.shields.io/badge/version-2.0.0-8b5cf6?style=flat-square)
 [![License: MIT](https://img.shields.io/badge/license-MIT-22c55e?style=flat-square)](LICENSE)
 
@@ -20,7 +21,7 @@ React 19 · Vite 7 · Tailwind CSS 4 · CodeMirror 6 · Web Workers
 
 <br />
 
-<img src="docs/screenshots/home.png" alt="CodeCoach home page with a live code demo and the Brackets mascot" width="900" />
+<a href="https://michalissingh.github.io/CodeCoach/"><img src="docs/screenshots/home.png" alt="CodeCoach home page with a live code demo and the Brackets mascot" width="900" /></a>
 
 </div>
 
@@ -137,6 +138,8 @@ Arrays & Hashing, Two Pointers, Sliding Window, Stack, Binary Search, Linked Lis
 </details>
 
 ## 🚀 Getting started
+
+Just want to try it? Use the **[live site](https://michalissingh.github.io/CodeCoach/)**. No install needed. To run it locally:
 
 ```bash
 git clone https://github.com/MichalisSingh/CodeCoach.git
