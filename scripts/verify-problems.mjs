@@ -162,6 +162,12 @@ const fallUntilRest = (b, surfaces, max = 2000) => {
   check('supported on its surface', P.supported({ x: 450, y: 400 }, shelf) && !P.supported({ x: 700, y: 400 }, shelf));
 }
 {
+  const moved = { ...shelf, y: 250 };
+  const f = P.followSurface({ x: 450, y: 400, vx: 0, vy: 0 }, shelf, [floor, moved]);
+  check('follows its surface when a pane is resized', f.surface === moved && f.body.y === 250 && P.supported(f.body, f.surface));
+  check('falls when its surface disappears', P.followSurface({ x: 450, y: 400 }, shelf, [floor]).surface === null);
+}
+{
   const t = P.throwVelocity(300, 400);
   check('throw speed is capped', Math.abs(Math.hypot(t.vx, t.vy) - P.PHYS.maxThrow) < 1e-9);
 }

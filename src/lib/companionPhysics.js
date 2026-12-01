@@ -70,6 +70,17 @@ export function supported(body, surface) {
   return Boolean(surface) && Math.abs(body.y - surface.y) < 2 && body.x >= surface.x1 + PHYS.edgePad - 1 && body.x <= surface.x2 - PHYS.edgePad + 1;
 }
 
+/**
+ * Keep a standing body on its surface after the layout moves (e.g. a resized pane).
+ * Finds the surface with the same id in the fresh list and moves the body to its new height.
+ * Returns { body, surface }; surface is null if it's gone, so the body falls.
+ */
+export function followSurface(body, surface, surfaces) {
+  const next = surface && surfaces.find((s) => s.id === surface.id);
+  if (!next) return { body, surface: null };
+  return { body: { ...body, y: next.y }, surface: next };
+}
+
 /** Walk toward targetX along a surface. Returns { body, arrived }. */
 export function stepWalk(body, dt, surface, targetX) {
   const lo = surface.x1 + PHYS.edgePad;
