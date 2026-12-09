@@ -78,8 +78,26 @@ const fromTree = (root) => {
   return out;
 };
 
+// `ListNodeCycle` inputs are written as { values, pos }: the tail links back to node
+// `pos` (or to null when pos is -1), so problems can be handed a list with a cycle.
+const toCycleList = ({ values, pos }) => {
+  const head = toList(values);
+  if (pos < 0) return head;
+  let tail = head, target = null;
+  for (let i = 0; tail; i++) {
+    if (i === pos) target = tail;
+    if (!tail.next) break;
+    tail = tail.next;
+  }
+  if (tail) tail.next = target;
+  return head;
+};
+
 const toInput = (value, type) =>
-  type === 'ListNode' ? toList(value) : type === 'TreeNode' ? toTree(value) : value;
+  type === 'ListNode' ? toList(value)
+    : type === 'ListNodeCycle' ? toCycleList(value)
+    : type === 'TreeNode' ? toTree(value)
+    : value;
 
 const fromOutput = (value, type) =>
   type === 'ListNode' ? fromList(value) : type === 'TreeNode' ? fromTree(value) : value;

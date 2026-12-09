@@ -6,7 +6,7 @@
 
 **Practise coding interviews with a coach that has your back.**
 
-30 JavaScript problems with instant tests, hints that nudge instead of spoil,<br />
+55 JavaScript problems with instant tests, hints that nudge instead of spoil,<br />
 step-by-step algorithm visualizers and spaced-repetition reviews. All in the browser, no sign-up.
 
 **[Try it live →](https://michalissingh.github.io/CodeCoach/)**
@@ -97,7 +97,7 @@ Arrays & Hashing, Two Pointers, Sliding Window, Stack, Binary Search, Linked Lis
 <td colspan="2" align="center"><img src="docs/screenshots/problems.png" alt="Problem list with topic filters, difficulty and status filters, and solved progress" width="75%" /></td>
 </tr>
 <tr>
-<td colspan="2" align="center"><sub><b>Problems</b>: 30 problems across 12 patterns, with search, filters and a random pick</sub></td>
+<td colspan="2" align="center"><sub><b>Problems</b>: 55 problems across 12 patterns, with search, filters and a random pick</sub></td>
 </tr>
 </table>
 

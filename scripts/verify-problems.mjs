@@ -10,14 +10,29 @@ const fail = (msg) => {
   console.error(`  ✗ ${msg}`);
 };
 
+// Problems from this id on must set solution.timeRank (older ones predate it).
+const TIME_RANK_REQUIRED_FROM = 31;
+
 const ids = new Set();
+const titles = new Set();
+const functionNames = new Set();
 for (const p of PROBLEMS) {
   if (ids.has(p.id)) fail(`duplicate id ${p.id}`);
   ids.add(p.id);
+  if (titles.has(p.title)) fail(`duplicate title "${p.title}"`);
+  titles.add(p.title);
+  if (functionNames.has(p.functionName)) fail(`${p.title}: duplicate functionName "${p.functionName}"`);
+  functionNames.add(p.functionName);
   if (!TOPICS.includes(p.topic)) fail(`${p.title}: unknown topic "${p.topic}"`);
   if (!DIFFICULTIES.includes(p.difficulty)) fail(`${p.title}: unknown difficulty "${p.difficulty}"`);
   if (p.tests.length < SAMPLE_COUNT) fail(`${p.title}: needs at least ${SAMPLE_COUNT} tests`);
+  if (!p.examples?.length) fail(`${p.title}: has no examples`);
+  if (p.hints?.length !== 3) fail(`${p.title}: needs exactly 3 hints (has ${p.hints?.length ?? 0})`);
   if (p.hints.some((h) => !h.trim())) fail(`${p.title}: has an empty hint`);
+  if (p.id >= TIME_RANK_REQUIRED_FROM && p.solution.timeRank == null) fail(`${p.title}: solution.timeRank is missing`);
+  p.tests.forEach((t, i) => {
+    if (t.args.length !== p.params.length) fail(`${p.title}: test ${i + 1} has ${t.args.length} args, expected ${p.params.length}`);
+  });
 
   const base = { functionName: p.functionName, params: p.params, returns: p.returns, compare: p.compare, tests: p.tests };
 

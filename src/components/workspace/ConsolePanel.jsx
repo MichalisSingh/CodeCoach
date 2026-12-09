@@ -65,8 +65,14 @@ function CasePills({ cases, active, onSelect, labelOffset = 0 }) {
   );
 }
 
+// A ListNodeCycle input is { values, pos }; show it the way the problem describes it.
+const formatArg = (value, type) =>
+  type === 'ListNodeCycle'
+    ? `${formatValue(value.values)} ${value.pos < 0 ? '(no cycle)' : `(tail → index ${value.pos})`}`
+    : formatValue(value);
+
 function ArgFields({ problem, test }) {
-  return problem.params.map((p, i) => <Field key={p.name} label={`${p.name} =`} value={formatValue(test.args[i])} />);
+  return problem.params.map((p, i) => <Field key={p.name} label={`${p.name} =`} value={formatArg(test.args[i], p.type)} />);
 }
 
 function Testcases({ problem }) {
