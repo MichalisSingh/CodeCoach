@@ -43,3 +43,6 @@ build/
 # Editor directories
 .vscode/
 .idea/
+
+# Vite cache
+.vite/

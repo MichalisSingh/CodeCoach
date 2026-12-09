@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChartColumn, CodeXml, Flame, LayoutDashboard, ListChecks, Minus, Moon, Plus, Settings, Sun, Trash2 } from 'lucide-react';
+import { ALargeSmall, Bot, ChartColumn, CodeXml, Flame, HardDrive, Keyboard, LayoutDashboard, ListChecks, Moon, RotateCcw, Settings, Sun, Trash2 } from 'lucide-react';
 import { useProgress } from '../context/progress';
 import { computeStreaks } from '../lib/stats';
+import { DEFAULT_SETTINGS } from '../lib/storage';
 import { Button } from './ui';
 import { MASCOT_NAME } from '../data/mascotLines';
 
@@ -72,12 +73,160 @@ export function Navbar({ route }) {
   );
 }
 
+const FONT_MIN = 11;
+const FONT_MAX = 22;
+const FONT_PRESETS = [
+  { label: 'Small', size: 12 },
+  { label: 'Medium', size: 14 },
+  { label: 'Large', size: 17 },
+  { label: 'Extra large', size: 20 },
+];
+
+// Plain-language name for any size in range, so the slider never announces a bare number.
+function sizeName(px) {
+  const preset = FONT_PRESETS.find((p) => p.size === px);
+  if (preset) return preset.label;
+  if (px < 12) return 'Extra small';
+  if (px < 14) return 'Between Small and Medium';
+  if (px < 17) return 'Between Medium and Large';
+  if (px < 20) return 'Between Large and Extra large';
+  return 'Extra large';
+}
+
+const FOCUS_RING = 'outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 focus-visible:ring-offset-panel';
+
+const MASCOT_MODES = [
+  ['chatty', 'Chatty', 'Speech bubbles with tips and cheers.'],
+  ['quiet', 'Quiet', 'A small badge instead of speech bubbles.'],
+  ['off', 'Off', `${MASCOT_NAME} stays hidden.`],
+];
+
+function SettingsSection({ icon: Icon, title, help, action, children }) {
+  const id = `cc-settings-${title.toLowerCase().replace(/\W+/g, '-')}`;
+  return (
+    <section aria-labelledby={id} className="border-t border-line px-4 py-4 first:border-t-0">
+      <div className="flex min-h-7 items-center gap-2.5">
+        <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-violet-500/10 text-violet-600 dark:text-violet-400" aria-hidden="true">
+          <Icon size={15} />
+        </span>
+        <h3 id={id} className="text-sm font-semibold text-fg">
+          {title}
+        </h3>
+        {action && <div className="ml-auto">{action}</div>}
+      </div>
+      <p className="mt-1.5 text-xs leading-relaxed text-muted">{help}</p>
+      <div className="mt-3">{children}</div>
+    </section>
+  );
+}
+
+function FontSizeSetting({ fontSize, onChange }) {
+  const presetRefs = useRef({});
+  const isDefault = fontSize === DEFAULT_SETTINGS.fontSize;
+  const defaultName = sizeName(DEFAULT_SETTINGS.fontSize);
+
+  const reset = () => {
+    onChange(DEFAULT_SETTINGS.fontSize);
+    // The Reset button disappears once the size is back to default; keep keyboard focus in the section.
+    requestAnimationFrame(() => presetRefs.current[DEFAULT_SETTINGS.fontSize]?.focus());
+  };
+
+  return (
+    <SettingsSection
+      icon={ALargeSmall}
+      title="Text size"
+      help="Make the code in the editor bigger or smaller."
+      action={
+        !isDefault && (
+          <button
+            type="button"
+            onClick={reset}
+            aria-label={`Reset text size to ${defaultName}`}
+            className={`flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium text-violet-600 hover:bg-violet-500/10 dark:text-violet-400 ${FOCUS_RING}`}
+          >
+            <RotateCcw size={12} aria-hidden="true" /> Reset
+          </button>
+        )
+      }
+    >
+      <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="Text size presets">
+        {FONT_PRESETS.map(({ label, size }) => {
+          const active = fontSize === size;
+          return (
+            <button
+              key={size}
+              ref={(el) => (presetRefs.current[size] = el)}
+              type="button"
+              onClick={() => onChange(size)}
+              aria-pressed={active}
+              className={`flex h-16 flex-col items-center justify-center gap-1 rounded-lg border px-1 transition-colors ${FOCUS_RING} ${
+                active
+                  ? 'border-violet-500 bg-violet-500/10 text-fg'
+                  : 'border-line bg-inset text-muted hover:border-violet-500/40 hover:text-fg'
+              }`}
+            >
+              <span aria-hidden="true" className="font-semibold leading-none" style={{ fontSize: size }}>
+                Aa
+              </span>
+              <span className="text-[11px] font-medium leading-tight">
+                {label}
+                <span className="sr-only">, {size} pixels</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="mt-4 flex items-center justify-between">
+        <label htmlFor="cc-font-size" className="text-xs font-medium text-muted">
+          Fine-tune<span className="sr-only"> text size</span>
+        </label>
+        <span className="font-mono text-xs text-muted" aria-hidden="true">
+          {fontSize}px
+        </span>
+      </div>
+      <div className="mt-1.5 flex items-center gap-2.5">
+        <span aria-hidden="true" className="text-xs font-semibold text-faint">
+          A
+        </span>
+        <input
+          id="cc-font-size"
+          type="range"
+          min={FONT_MIN}
+          max={FONT_MAX}
+          step={1}
+          value={fontSize}
+          onChange={(e) => onChange(Number(e.target.value))}
+          aria-valuetext={`${sizeName(fontSize)}, ${fontSize} pixels`}
+          className={`h-1.5 flex-1 cursor-pointer rounded-full accent-violet-600 ${FOCUS_RING}`}
+        />
+        <span aria-hidden="true" className="text-lg font-semibold leading-none text-faint">
+          A
+        </span>
+      </div>
+
+      <div aria-hidden="true" className="mt-4 rounded-lg border border-line bg-inset">
+        <p className="border-b border-line px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-faint">Preview</p>
+        <div className="flex h-14 items-center overflow-hidden whitespace-nowrap px-3 font-mono" style={{ fontSize }}>
+          <span className="text-violet-600 dark:text-violet-400">const</span>
+          <span>&nbsp;sum = a + b;</span>
+        </div>
+      </div>
+    </SettingsSection>
+  );
+}
+
 function SettingsMenu() {
   const { state, updateSettings, resetAll } = useProgress();
   const [open, setOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const ref = useRef(null);
+  const gearRef = useRef(null);
+  const resetRef = useRef(null);
+  const cancelRef = useRef(null);
   const { fontSize } = state.settings;
+  const mascotMode = state.settings.mascotMode ?? 'chatty';
+  const roam = state.settings.companionRoam ?? true;
 
   useEffect(() => {
     if (!open) return;
@@ -87,7 +236,12 @@ function SettingsMenu() {
         setConfirming(false);
       }
     };
-    const onKey = (e) => e.key === 'Escape' && setOpen(false);
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return;
+      // Hand focus back to the gear so keyboard users aren't dropped at the top of the page.
+      if (ref.current?.contains(document.activeElement)) gearRef.current?.focus();
+      setOpen(false);
+    };
     document.addEventListener('pointerdown', onDown);
     document.addEventListener('keydown', onKey);
     return () => {
@@ -96,102 +250,127 @@ function SettingsMenu() {
     };
   }, [open]);
 
+  // Keep keyboard focus on a sensible button as the reset confirm swaps in and out.
+  const startConfirm = () => {
+    setConfirming(true);
+    requestAnimationFrame(() => cancelRef.current?.focus());
+  };
+  const cancelConfirm = () => {
+    setConfirming(false);
+    requestAnimationFrame(() => resetRef.current?.focus());
+  };
+
   return (
     <div className="relative" ref={ref}>
       <button
+        ref={gearRef}
         onClick={() => setOpen((o) => !o)}
-        className={`grid size-8 place-items-center rounded-lg transition-colors hover:bg-inset hover:text-fg ${open ? 'bg-inset text-fg' : 'text-muted'}`}
+        className={`grid size-8 place-items-center rounded-lg transition-colors hover:bg-inset hover:text-fg ${FOCUS_RING} ${open ? 'bg-inset text-fg' : 'text-muted'}`}
         aria-label="Settings"
         aria-expanded={open}
+        aria-controls="cc-settings-panel"
       >
         <Settings size={17} />
       </button>
       {open && (
-        <div className="absolute right-0 top-10 w-72 rounded-xl border border-line bg-panel p-4 shadow-2xl shadow-black/20 animate-pop">
-          <p className="text-xs font-semibold uppercase tracking-wider text-faint">Editor</p>
-          <div className="mt-2 flex items-center justify-between">
-            <span className="text-sm">Font size</span>
-            <div className="flex items-center gap-1">
-              <button
-                className="grid size-7 place-items-center rounded-md bg-inset hover:bg-line"
-                onClick={() => updateSettings({ fontSize: Math.max(11, fontSize - 1) })}
-                aria-label="Decrease font size"
-              >
-                <Minus size={14} />
-              </button>
-              <span className="w-10 text-center font-mono text-sm">{fontSize}px</span>
-              <button
-                className="grid size-7 place-items-center rounded-md bg-inset hover:bg-line"
-                onClick={() => updateSettings({ fontSize: Math.min(22, fontSize + 1) })}
-                aria-label="Increase font size"
-              >
-                <Plus size={14} />
-              </button>
-            </div>
+        <div
+          id="cc-settings-panel"
+          role="dialog"
+          aria-label="Settings"
+          className="absolute right-0 top-10 flex max-h-[calc(100dvh-4.5rem)] w-[22rem] max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-xl border border-line bg-panel shadow-2xl shadow-black/20 animate-pop"
+        >
+          <div className="flex items-center gap-2 border-b border-line px-4 py-3">
+            <Settings size={15} className="text-faint" aria-hidden="true" />
+            <h2 className="text-sm font-semibold">Settings</h2>
+            <span className="ml-auto text-[11px] text-faint">Saved automatically</span>
           </div>
 
-          <p className="mt-5 text-xs font-semibold uppercase tracking-wider text-faint">Coach</p>
-          <div className="mt-2 flex items-center justify-between gap-2">
-            <span className="text-sm">{MASCOT_NAME}</span>
-            <div className="flex rounded-lg bg-inset p-0.5" role="group" aria-label={`${MASCOT_NAME} mode`}>
-              {[
-                ['chatty', 'Chatty'],
-                ['quiet', 'Quiet'],
-                ['off', 'Off'],
-              ].map(([v, l]) => (
-                <button
-                  key={v}
-                  onClick={() => updateSettings({ mascotMode: v })}
-                  aria-pressed={(state.settings.mascotMode ?? 'chatty') === v}
-                  className={`rounded-md px-2 py-1 text-xs font-medium ${(state.settings.mascotMode ?? 'chatty') === v ? 'bg-panel text-fg shadow-sm' : 'text-muted hover:text-fg'}`}
-                >
-                  {l}
-                </button>
-              ))}
-            </div>
+          <div className="overflow-y-auto overscroll-contain">
+            <FontSizeSetting fontSize={fontSize} onChange={(v) => updateSettings({ fontSize: v })} />
+
+            <SettingsSection icon={Bot} title="Coach" help={`${MASCOT_NAME} is your coding buddy. Choose how much it talks while you practise.`}>
+              <div className="grid grid-cols-3 gap-1 rounded-lg bg-inset p-1" role="group" aria-label={`${MASCOT_NAME} mode`}>
+                {MASCOT_MODES.map(([v, l]) => (
+                  <button
+                    key={v}
+                    type="button"
+                    onClick={() => updateSettings({ mascotMode: v })}
+                    aria-pressed={mascotMode === v}
+                    className={`rounded-md py-1.5 text-xs font-medium transition-colors ${FOCUS_RING} ${
+                      mascotMode === v ? 'bg-panel text-fg shadow-sm' : 'text-muted hover:text-fg'
+                    }`}
+                  >
+                    {l}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-1.5 text-xs text-muted" aria-live="polite">
+                {MASCOT_MODES.find(([v]) => v === mascotMode)?.[2]}
+              </p>
+              <label className="mt-3 flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-line px-3 py-2.5">
+                <span className="text-sm">Let {MASCOT_NAME} wander around</span>
+                <input
+                  type="checkbox"
+                  role="switch"
+                  checked={roam}
+                  onChange={(e) => updateSettings({ companionRoam: e.target.checked })}
+                  className="peer sr-only"
+                />
+                <span
+                  aria-hidden="true"
+                  className="relative h-5 w-9 shrink-0 rounded-full bg-line transition-colors peer-checked:bg-violet-600 peer-focus-visible:ring-2 peer-focus-visible:ring-violet-500 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-panel after:absolute after:left-0.5 after:top-0.5 after:size-4 after:rounded-full after:bg-white after:shadow-sm after:transition-transform peer-checked:after:translate-x-4"
+                />
+              </label>
+            </SettingsSection>
+
+            <SettingsSection icon={Keyboard} title="Shortcuts" help="Use these while typing in the code editor.">
+              <ul className="space-y-2 text-sm">
+                <li className="flex items-center justify-between gap-2">
+                  Run sample tests
+                  <span className="flex gap-1">
+                    <kbd>Ctrl</kbd>
+                    <kbd>'</kbd>
+                  </span>
+                </li>
+                <li className="flex items-center justify-between gap-2">
+                  Submit your answer
+                  <span className="flex gap-1">
+                    <kbd>Ctrl</kbd>
+                    <kbd>Enter</kbd>
+                  </span>
+                </li>
+              </ul>
+            </SettingsSection>
+
+            <SettingsSection icon={HardDrive} title="Your data" help="Your progress is saved only in this browser. Resetting it can't be undone.">
+              {confirming ? (
+                <div className="rounded-lg border border-rose-500/30 bg-rose-500/5 p-3">
+                  <p className="text-xs font-medium text-rose-600 dark:text-rose-400">Erase all solved problems, saved code and streaks? Your settings stay.</p>
+                  <div className="mt-2 flex gap-2">
+                    <Button
+                      variant="danger"
+                      size="sm"
+                      className="flex-1"
+                      onClick={() => {
+                        resetAll();
+                        setConfirming(false);
+                        setOpen(false);
+                      }}
+                    >
+                      Yes, erase everything
+                    </Button>
+                    <Button size="sm" ref={cancelRef} onClick={cancelConfirm}>
+                      Cancel
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <Button size="sm" ref={resetRef} className="w-full text-rose-600 dark:text-rose-400" onClick={startConfirm}>
+                  <Trash2 size={14} aria-hidden="true" /> Reset all progress
+                </Button>
+              )}
+            </SettingsSection>
           </div>
-          <p className="mt-1 text-xs text-muted">Quiet shows a badge instead of speech bubbles.</p>
-          <label className="mt-3 flex cursor-pointer items-center justify-between gap-2 text-sm">
-            Let {MASCOT_NAME} wander around
-            <input
-              type="checkbox"
-              checked={state.settings.companionRoam ?? true}
-              onChange={(e) => updateSettings({ companionRoam: e.target.checked })}
-              className="size-4 accent-violet-600"
-            />
-          </label>
-
-          <p className="mt-5 text-xs font-semibold uppercase tracking-wider text-faint">Shortcuts</p>
-          <ul className="mt-2 space-y-1.5 text-sm text-muted">
-            <li className="flex justify-between">Run sample tests <span><kbd>Ctrl</kbd> <kbd>'</kbd></span></li>
-            <li className="flex justify-between">Submit <span><kbd>Ctrl</kbd> <kbd>Enter</kbd></span></li>
-          </ul>
-
-          <p className="mt-5 text-xs font-semibold uppercase tracking-wider text-faint">Data</p>
-          <p className="mt-1 text-xs text-muted">Progress is stored locally in this browser.</p>
-          {confirming ? (
-            <div className="mt-2 flex gap-2">
-              <Button
-                variant="danger"
-                size="sm"
-                className="flex-1"
-                onClick={() => {
-                  resetAll();
-                  setConfirming(false);
-                  setOpen(false);
-                }}
-              >
-                Yes, erase everything
-              </Button>
-              <Button size="sm" onClick={() => setConfirming(false)}>
-                Cancel
-              </Button>
-            </div>
-          ) : (
-            <Button size="sm" className="mt-2 w-full text-rose-500" onClick={() => setConfirming(true)}>
-              <Trash2 size={14} /> Reset all progress
-            </Button>
-          )}
         </div>
       )}
     </div>
