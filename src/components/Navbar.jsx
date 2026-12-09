@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { ALargeSmall, Bot, ChartColumn, CodeXml, Flame, HardDrive, Keyboard, LayoutDashboard, ListChecks, Moon, RotateCcw, Settings, Sun, Trash2 } from 'lucide-react';
+import { ALargeSmall, Bot, ChartColumn, CloudAlert, CloudCheck, CodeXml, Flame, Github, HardDrive, Keyboard, LayoutDashboard, ListChecks, LoaderCircle, LogOut, Moon, RotateCcw, Settings, Sun, Trash2 } from 'lucide-react';
 import { useProgress } from '../context/progress';
+import { useCloud } from '../context/cloud';
 import { computeStreaks } from '../lib/stats';
 import { DEFAULT_SETTINGS } from '../lib/storage';
 import { Button } from './ui';
@@ -216,8 +217,99 @@ function FontSizeSetting({ fontSize, onChange }) {
   );
 }
 
+// "Synced just now" for the first minute, then the clock time, so the polite live
+// region announces real status changes rather than a ticking counter.
+function syncLabel(status, lastSyncedAt, now) {
+  if (status === 'syncing') return 'Syncing…';
+  if (status === 'error') return "Couldn't sync, will try again";
+  if (!lastSyncedAt) return 'Getting ready to sync…';
+  if (now - lastSyncedAt < 60_000) return 'Synced just now';
+  return `Synced at ${new Date(lastSyncedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
+}
+
+const SYNC_ICONS = { syncing: LoaderCircle, error: CloudAlert, synced: CloudCheck };
+
+function CloudAccount() {
+  const { user, status, lastSyncedAt, authError, signIn, signOut } = useCloud();
+  const [now, setNow] = useState(() => Date.now());
+  const [busy, setBusy] = useState(false);
+
+  // Re-render now and then so "just now" turns into a time.
+  useEffect(() => {
+    if (!user) return;
+    const id = setInterval(() => setNow(Date.now()), 15_000);
+    return () => clearInterval(id);
+  }, [user]);
+
+  if (!user) {
+    return (
+      <div className="mb-3">
+        <Button
+          size="sm"
+          variant="primary"
+          className="w-full"
+          disabled={busy}
+          onClick={() => {
+            setBusy(true);
+            signIn().finally(() => setBusy(false));
+          }}
+        >
+          {busy ? <LoaderCircle size={14} className="animate-spin" aria-hidden="true" /> : <Github size={14} aria-hidden="true" />}
+          Sign in with GitHub
+        </Button>
+        <p className="mt-1.5 text-xs text-rose-600 empty:hidden dark:text-rose-400" role="status">
+          {authError}
+        </p>
+      </div>
+    );
+  }
+
+  const meta = user.user_metadata ?? {};
+  const username = meta.user_name || meta.preferred_username || meta.full_name || meta.name || user.email || 'GitHub user';
+  const avatar = meta.avatar_url;
+  const StatusIcon = SYNC_ICONS[status] ?? CloudCheck;
+  const label = syncLabel(status, lastSyncedAt, Math.max(now, lastSyncedAt ?? 0));
+
+  return (
+    <div className="mb-3 flex items-center gap-3 rounded-lg border border-line bg-inset p-3">
+      {avatar ? (
+        <img src={avatar} alt="" width={36} height={36} referrerPolicy="no-referrer" className="size-9 shrink-0 rounded-full bg-line" />
+      ) : (
+        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-line text-muted" aria-hidden="true">
+          <Github size={16} />
+        </span>
+      )}
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-medium text-fg">
+          <span className="sr-only">Signed in as </span>
+          {username}
+        </p>
+        <p
+          className={`mt-0.5 flex items-start gap-1 text-xs leading-snug ${status === 'error' ? 'text-amber-700 dark:text-amber-400' : 'text-muted'}`}
+          aria-live="polite"
+        >
+          <StatusIcon size={12} aria-hidden="true" className={`mt-px shrink-0 ${status === 'syncing' ? 'animate-spin' : ''}`} />
+          <span>{label}</span>
+        </p>
+      </div>
+      <Button
+        size="sm"
+        variant="ghost"
+        disabled={busy}
+        onClick={() => {
+          setBusy(true);
+          signOut().finally(() => setBusy(false));
+        }}
+      >
+        <LogOut size={14} aria-hidden="true" /> Sign out
+      </Button>
+    </div>
+  );
+}
+
 function SettingsMenu() {
   const { state, updateSettings, resetAll } = useProgress();
+  const { user } = useCloud();
   const [open, setOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const ref = useRef(null);
@@ -342,10 +434,23 @@ function SettingsMenu() {
               </ul>
             </SettingsSection>
 
-            <SettingsSection icon={HardDrive} title="Your data" help="Your progress is saved only in this browser. Resetting it can't be undone.">
+            <SettingsSection
+              icon={HardDrive}
+              title="Your data"
+              help={
+                user
+                  ? 'Your progress is saved in this browser and backed up to your account, so it follows you to every device you sign in on.'
+                  : 'Your progress is saved in this browser. Sign in to back it up and use it on your other devices.'
+              }
+            >
+              <CloudAccount />
               {confirming ? (
                 <div className="rounded-lg border border-rose-500/30 bg-rose-500/5 p-3">
-                  <p className="text-xs font-medium text-rose-600 dark:text-rose-400">Erase all solved problems, saved code and streaks? Your settings stay.</p>
+                  <p className="text-xs font-medium text-rose-600 dark:text-rose-400">
+                    {user
+                      ? "Erase all solved problems, saved code and streaks from this browser and from your cloud backup? Your other devices will be reset too. This can't be undone. Your settings stay."
+                      : "Erase all solved problems, saved code and streaks from this browser? This can't be undone. Your settings stay."}
+                  </p>
                   <div className="mt-2 flex gap-2">
                     <Button
                       variant="danger"

@@ -134,6 +134,7 @@ Arrays & Hashing, Two Pointers, Sliding Window, Stack, Binary Search, Linked Lis
 - Dark and light themes, responsive down to phone width
 - Colour-blind-safe palette with text labels on every visual state
 - Everything is saved in `localStorage`, so no account is needed
+- Optional GitHub sign-in backs your progress up to the cloud and syncs it across devices
 
 </details>
 
@@ -188,6 +189,8 @@ src/
   lib/mascotBrain.js          When Brackets speaks up
   lib/companionPhysics.js     Gravity, bounces and throws for Brackets
   lib/stats.js                Streaks, stats, spaced-repetition schedule
+  lib/mergeStates.js          Merges two copies of progress (this browser + cloud)
+  lib/cloudSync.js            Optional Supabase backup and sync (loaded only when signed in)
   context/                    Progress state + localStorage persistence
   components/home/            Landing page and live demo
   components/workspace/       Editor, problem panel, console, split panes
@@ -195,6 +198,8 @@ src/
   components/visualizer/      Algorithm and data-structure visualizers
   visualizer/                 Step recorders for the sorting algorithms
 scripts/verify-problems.mjs   `npm test`
+scripts/verify-merge.mjs      `npm test` (merge rules)
+supabase/progress.sql         Table and Row Level Security for cloud saving
 ```
 
 </details>
@@ -205,7 +210,7 @@ Add an entry to `src/data/problems.js` with `functionName`, `params` (with types
 
 ## 🗺️ Roadmap
 
-**Next up:** Python via Pyodide, graph and DP visualizers, a mock-interview mode, optional LLM code review, and accounts with cloud sync.
+**Next up:** Python via Pyodide, graph and DP visualizers, a mock-interview mode and optional LLM code review.
 
 ## 👤 Author
 

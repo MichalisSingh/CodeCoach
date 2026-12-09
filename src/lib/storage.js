@@ -15,7 +15,15 @@ export const emptyState = () => ({
   lastSeenStats: null, // snapshot from the previous dashboard visit, for "+N since last visit"
   settings: { ...DEFAULT_SETTINGS },
   lastProblemId: null,
+  updatedAt: 0, // ms timestamp of the last change made through an action (used to merge with the cloud copy)
+  resetAt: 0, // ms timestamp of the last "Reset all progress", so old copies elsewhere can't bring progress back
 });
+
+// Fill in fields missing from older or partial saves (e.g. a copy downloaded from the cloud).
+export function normalizeState(saved) {
+  const base = emptyState();
+  return { ...base, ...saved, settings: { ...base.settings, ...saved?.settings } };
+}
 
 const readJSON = (key) => {
   try {
@@ -48,10 +56,7 @@ function migrateLegacy() {
 
 export function loadState() {
   const saved = readJSON(KEY);
-  if (saved && saved.version === 2) {
-    const base = emptyState();
-    return { ...base, ...saved, settings: { ...base.settings, ...saved.settings } };
-  }
+  if (saved && saved.version === 2) return normalizeState(saved);
   return migrateLegacy();
 }
 
