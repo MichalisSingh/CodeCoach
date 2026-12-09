@@ -16,6 +16,9 @@ export const MAKER = {
 
 // Newest first. Taken from the project's git history.
 export const CHANGELOG = [
+  { date: '2026-12', text: '25 new interview problems' },
+  { date: '2026-12', text: 'Optional cloud saving with GitHub sign-in' },
+  { date: '2026-12', text: 'Friendlier settings menu' },
   { date: '2026-11', text: 'Home page, the Brackets coach, badges, weekly goals and a livelier dashboard' },
   { date: '2026-11', text: 'Real test runner, code editor, dashboard and algorithm visualizers' },
   { date: '2026-02', text: 'More coding problems' },

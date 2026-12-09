@@ -6,6 +6,8 @@
 //
 // Param/return types `ListNode` and `TreeNode` are converted automatically from the
 // LeetCode-style array notation used in tests (e.g. [1,2,3] or [3,9,20,null,null,15,7]).
+// Input-only type `ListNodeCycle` is written as { values: [3,2,0,-4], pos: 1 }: the tail links
+// back to node `pos` (-1 = no cycle). The user sees it as a plain `ListNode`.
 //
 // `compare` controls how output is checked:
 //   exact           deep equality (default)
@@ -315,6 +317,423 @@ const RAW_PROBLEMS = [
 }`,
     },
   },
+  {
+    id: 31,
+    title: 'FizzBuzz',
+    difficulty: 'Easy',
+    topic: 'Arrays & Hashing',
+    tags: ['Math', 'String', 'Simulation', 'Intern Classic'],
+    description:
+      'Given a whole number `n`, return an array of strings describing the numbers from `1` up to `n`, in order.\n\nFor a number divisible by both 3 and 5, write `"FizzBuzz"`. For one divisible only by 3, write `"Fizz"`. For one divisible only by 5, write `"Buzz"`. Every other number is written as itself in string form, so 7 becomes `"7"`.',
+    examples: [
+      { input: 'n = 3', output: '["1","2","Fizz"]' },
+      { input: 'n = 5', output: '["1","2","Fizz","4","Buzz"]' },
+      {
+        input: 'n = 15',
+        output: '["1","2","Fizz","4","Buzz","Fizz","7","8","Fizz","Buzz","11","Fizz","13","14","FizzBuzz"]',
+        explanation: '15 is divisible by both 3 and 5, so it becomes "FizzBuzz".',
+      },
+    ],
+    constraints: ['1 <= n <= 10^4'],
+    hints: [
+      'Loop from 1 to n and decide what to add for each number. The `%` operator tells you whether one number divides another evenly.',
+      'The order of your checks matters. 15 is divisible by 3 as well, so if you test for 3 first you never reach the "FizzBuzz" case.',
+      'Test the "both" case first (divisible by 15), then 3, then 5, and fall back to `String(i)`.',
+    ],
+    functionName: 'fizzBuzz',
+    params: [{ name: 'n', type: 'number' }],
+    returns: 'string[]',
+    tests: [
+      { args: [3], expected: ['1', '2', 'Fizz'] },
+      { args: [5], expected: ['1', '2', 'Fizz', '4', 'Buzz'] },
+      { args: [15], expected: ['1', '2', 'Fizz', '4', 'Buzz', 'Fizz', '7', '8', 'Fizz', 'Buzz', '11', 'Fizz', '13', '14', 'FizzBuzz'] },
+      { args: [1], expected: ['1'] },
+      { args: [2], expected: ['1', '2'] },
+      { args: [6], expected: ['1', '2', 'Fizz', '4', 'Buzz', 'Fizz'] },
+      { args: [10], expected: ['1', '2', 'Fizz', '4', 'Buzz', 'Fizz', '7', '8', 'Fizz', 'Buzz'] },
+    ],
+    solution: {
+      approach:
+        'Build the answer in one pass from 1 to n. Check the combined case first (divisible by 15, which means divisible by both 3 and 5), then 3, then 5. Anything else becomes its string form. Each number takes constant work.',
+      time: 'O(n)',
+      space: 'O(1) besides the output',
+      timeRank: 2,
+      code: `function fizzBuzz(n) {
+  const out = [];
+  for (let i = 1; i <= n; i++) {
+    if (i % 15 === 0) out.push('FizzBuzz'); // divisible by 3 and 5
+    else if (i % 3 === 0) out.push('Fizz');
+    else if (i % 5 === 0) out.push('Buzz');
+    else out.push(String(i));
+  }
+  return out;
+}`,
+    },
+  },
+  {
+    id: 32,
+    title: 'Roman to Integer',
+    difficulty: 'Easy',
+    topic: 'Arrays & Hashing',
+    tags: ['String', 'Hash Table', 'Math', 'Intern Classic'],
+    description:
+      'Roman numerals are written with seven letters: `I` = 1, `V` = 5, `X` = 10, `L` = 50, `C` = 100, `D` = 500 and `M` = 1000. Normally the letters go from largest to smallest and you add them up, so `XII` is 12 and `LXV` is 65.\n\nThere is one twist: when a smaller letter sits **directly before** a larger one, it is subtracted instead of added. Only six pairs work this way: `IV` (4), `IX` (9), `XL` (40), `XC` (90), `CD` (400) and `CM` (900).\n\nGiven a valid numeral `s`, return the number it stands for.',
+    examples: [
+      { input: 's = "III"', output: '3' },
+      { input: 's = "LVIII"', output: '58', explanation: 'L = 50, V = 5 and III = 3.' },
+      { input: 's = "MCMXCIV"', output: '1994', explanation: 'M = 1000, CM = 900, XC = 90 and IV = 4.' },
+    ],
+    constraints: ['1 <= s.length <= 15', 's contains only the letters I, V, X, L, C, D and M', 's is a valid Roman numeral between 1 and 3999'],
+    hints: [
+      'Start with a lookup table from each letter to its value.',
+      'Most letters are simply added. To decide whether a letter should be subtracted instead, which neighbouring letter do you need to look at?',
+      'Walk from left to right. If the current letter is worth less than the one after it, subtract it; otherwise add it.',
+    ],
+    functionName: 'romanToInt',
+    params: [{ name: 's', type: 'string' }],
+    returns: 'number',
+    tests: [
+      { args: ['III'], expected: 3 },
+      { args: ['LVIII'], expected: 58 },
+      { args: ['MCMXCIV'], expected: 1994 },
+      { args: ['I'], expected: 1 },
+      { args: ['IV'], expected: 4 },
+      { args: ['IX'], expected: 9 },
+      { args: ['XL'], expected: 40 },
+      { args: ['XC'], expected: 90 },
+      { args: ['CD'], expected: 400 },
+      { args: ['CM'], expected: 900 },
+      { args: ['XLIX'], expected: 49 },
+      { args: ['CDXLIV'], expected: 444 },
+      { args: ['MMMCMXCIX'], expected: 3999 },
+    ],
+    solution: {
+      approach:
+        'Look up each letter\'s value and compare it with the letter to its right. A letter worth less than its right neighbour is one of the subtractive pairs (like the `I` in `IV`), so subtract it; otherwise add it. The last letter is always added.',
+      time: 'O(n)',
+      space: 'O(1)',
+      timeRank: 2,
+      code: `function romanToInt(s) {
+  const value = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };
+  let total = 0;
+  for (let i = 0; i < s.length; i++) {
+    const current = value[s[i]];
+    const next = value[s[i + 1]] ?? 0;
+    // a smaller letter before a larger one is subtracted (IV, CM, ...)
+    total += current < next ? -current : current;
+  }
+  return total;
+}`,
+    },
+  },
+  {
+    id: 33,
+    title: 'First Unique Character',
+    difficulty: 'Easy',
+    topic: 'Arrays & Hashing',
+    tags: ['String', 'Hash Table', 'Counting', 'Intern Classic'],
+    description:
+      'Given a string `s`, find the first character that appears **exactly once** in the whole string and return its index. If every character repeats, return `-1`.',
+    examples: [
+      { input: 's = "swiss"', output: '1', explanation: '"s" appears three times, but "w" appears only once and comes first.' },
+      { input: 's = "level"', output: '2' },
+      { input: 's = "aabb"', output: '-1' },
+    ],
+    constraints: ['1 <= s.length <= 10^5', 's consists of lowercase English letters'],
+    hints: [
+      'For each character you need to know how often it appears in the **whole** string, not just in the part you have seen so far.',
+      'Make one pass that counts every character, using a Map or a plain object.',
+      'Then make a second pass in the original order and stop at the first character whose count is 1.',
+    ],
+    functionName: 'firstUniqChar',
+    params: [{ name: 's', type: 'string' }],
+    returns: 'number',
+    tests: [
+      { args: ['swiss'], expected: 1 },
+      { args: ['level'], expected: 2 },
+      { args: ['aabb'], expected: -1 },
+      { args: ['z'], expected: 0 },
+      { args: ['abc'], expected: 0 },
+      { args: ['aabbc'], expected: 4 },
+      { args: ['abcabd'], expected: 2 },
+      { args: ['xxyyzz'], expected: -1 },
+    ],
+    solution: {
+      approach:
+        'Two passes. The first counts how many times each character appears. The second walks the string in order and returns the first index whose character has a count of 1. If none does, return -1.',
+      time: 'O(n)',
+      space: 'O(1) (at most 26 letters)',
+      timeRank: 2,
+      code: `function firstUniqChar(s) {
+  const count = new Map();
+  for (const ch of s) count.set(ch, (count.get(ch) ?? 0) + 1);
+  for (let i = 0; i < s.length; i++) {
+    if (count.get(s[i]) === 1) return i;
+  }
+  return -1;
+}`,
+    },
+  },
+  {
+    id: 34,
+    title: 'Majority Element',
+    difficulty: 'Easy',
+    topic: 'Arrays & Hashing',
+    tags: ['Array', 'Hash Table', 'Counting', 'Intern Classic'],
+    description:
+      'Given an array `nums` of length `n`, return the value that appears **more than `n / 2` times**.\n\nYou can assume such a value always exists.',
+    examples: [
+      { input: 'nums = [3,2,3]', output: '3' },
+      { input: 'nums = [2,2,1,1,1,2,2]', output: '2', explanation: '2 appears 4 times out of 7, which is more than half.' },
+    ],
+    constraints: ['1 <= nums.length <= 5 * 10^4', '-10^9 <= nums[i] <= 10^9', 'A majority value always exists'],
+    hints: [
+      'Counting how often each value appears is enough. Which data structure is good at counting?',
+      'You can stop early: as soon as one value\'s count goes past `n / 2`, that value is the answer.',
+      'Bonus: there is an O(1)-space trick. Imagine every majority value cancelling out one different value. The majority fills more than half the array, so what is left standing at the end?',
+    ],
+    functionName: 'majorityElement',
+    params: [{ name: 'nums', type: 'number[]' }],
+    returns: 'number',
+    tests: [
+      { args: [[3, 2, 3]], expected: 3 },
+      { args: [[2, 2, 1, 1, 1, 2, 2]], expected: 2 },
+      { args: [[1]], expected: 1 },
+      { args: [[5, 5, 5, 5]], expected: 5 },
+      { args: [[-1, -1, 2]], expected: -1 },
+      { args: [[4, 7, 4, 7, 4]], expected: 4 },
+      { args: [[1, 2, 2]], expected: 2 },
+      { args: [[6, 6, 1, 6, 2]], expected: 6 },
+    ],
+    solution: {
+      approach:
+        'Count each value in a Map while walking the array, and return the first value whose count goes above `n / 2`. That is one O(n) pass.\n\n**Follow-up (O(1) space):** the Boyer-Moore voting algorithm keeps just a `candidate` and a `count`. When `count` is 0, the current value becomes the candidate. Then add 1 if the value equals the candidate and subtract 1 if it does not. Each other value can cancel at most one copy of the majority, and the majority has more copies than everything else combined, so it is the candidate left at the end.',
+      time: 'O(n)',
+      space: 'O(n)',
+      timeRank: 2,
+      code: `function majorityElement(nums) {
+  const count = new Map();
+  const half = nums.length / 2;
+  for (const n of nums) {
+    const seen = (count.get(n) ?? 0) + 1;
+    if (seen > half) return n;
+    count.set(n, seen);
+  }
+  return -1; // unreachable when a majority exists
+}`,
+    },
+  },
+  {
+    id: 35,
+    title: 'Ransom Note',
+    difficulty: 'Easy',
+    topic: 'Arrays & Hashing',
+    tags: ['String', 'Hash Table', 'Counting', 'Intern Classic'],
+    description:
+      'You want to write a note by cutting letters out of a magazine. Given two strings `note` and `magazine`, return `true` if `note` can be spelled using letters from `magazine`, and `false` otherwise.\n\nEach letter in `magazine` can be used **only once**.',
+    examples: [
+      { input: 'note = "cat", magazine = "tacos"', output: 'true' },
+      { input: 'note = "book", magazine = "bko"', output: 'false', explanation: 'The note needs two "o"s but the magazine has only one.' },
+      { input: 'note = "aa", magazine = "aab"', output: 'true' },
+    ],
+    constraints: ['1 <= note.length, magazine.length <= 10^5', 'note and magazine consist of lowercase English letters'],
+    hints: [
+      'The order of the letters does not matter, only how many of each letter you have.',
+      'Count the letters available in `magazine` first.',
+      'Then go through `note` and use up one letter at a time. If you need a letter that has run out, the note cannot be made.',
+    ],
+    functionName: 'canConstruct',
+    params: [{ name: 'note', type: 'string' }, { name: 'magazine', type: 'string' }],
+    returns: 'boolean',
+    tests: [
+      { args: ['cat', 'tacos'], expected: true },
+      { args: ['book', 'bko'], expected: false },
+      { args: ['aa', 'aab'], expected: true },
+      { args: ['a', 'b'], expected: false },
+      { args: ['abc', 'cba'], expected: true },
+      { args: ['zz', 'z'], expected: false },
+      { args: ['aaa', 'aaa'], expected: true },
+      { args: ['abcd', 'abc'], expected: false },
+      { args: ['x', 'aaaaax'], expected: true },
+    ],
+    solution: {
+      approach:
+        'Count every letter in the magazine. Then spend letters for the note one by one, decreasing the matching count. If a letter is needed when its count is already 0, return `false`. If the whole note gets spelled, return `true`.',
+      time: 'O(n + m)',
+      space: 'O(1) (at most 26 letters)',
+      timeRank: 2,
+      code: `function canConstruct(note, magazine) {
+  const available = new Map();
+  for (const ch of magazine) available.set(ch, (available.get(ch) ?? 0) + 1);
+  for (const ch of note) {
+    const left = available.get(ch) ?? 0;
+    if (left === 0) return false;
+    available.set(ch, left - 1);
+  }
+  return true;
+}`,
+    },
+  },
+  {
+    id: 36,
+    title: 'Longest Common Prefix',
+    difficulty: 'Easy',
+    topic: 'Arrays & Hashing',
+    tags: ['String', 'Intern Classic'],
+    description:
+      'Given an array of strings `strs`, return the longest string that **every** one of them starts with. If they have no common start, return an empty string `""`.',
+    examples: [
+      { input: 'strs = ["interview","internet","interval"]', output: '"inter"' },
+      { input: 'strs = ["dog","cat","cow"]', output: '""', explanation: 'The first letters already differ.' },
+      { input: 'strs = ["apple"]', output: '"apple"', explanation: 'With only one string, the whole string is the common prefix.' },
+    ],
+    constraints: ['1 <= strs.length <= 200', '0 <= strs[i].length <= 200', 'strs[i] consists of lowercase English letters'],
+    hints: [
+      'The answer can never be longer than the shortest string in the list.',
+      'Use the first string as a reference and compare it with all the others, one position at a time.',
+      'Stop at the first position where some string is too short or has a different character. Everything before that position is the answer.',
+    ],
+    functionName: 'longestCommonPrefix',
+    params: [{ name: 'strs', type: 'string[]' }],
+    returns: 'string',
+    tests: [
+      { args: [['interview', 'internet', 'interval']], expected: 'inter' },
+      { args: [['dog', 'cat', 'cow']], expected: '' },
+      { args: [['apple']], expected: 'apple' },
+      { args: [['', 'abc']], expected: '' },
+      { args: [['abc', '']], expected: '' },
+      { args: [['abc', 'abc']], expected: 'abc' },
+      { args: [['ab', 'a']], expected: 'a' },
+      { args: [['prefix', 'pre', 'prepare']], expected: 'pre' },
+      { args: [['car', 'card', 'care']], expected: 'car' },
+      { args: [['a', 'b']], expected: '' },
+    ],
+    solution: {
+      approach:
+        'The direct way is to scan column by column: for each position of the first string, check that every other string is long enough and has the same character there, and stop at the first mismatch.\n\nA neat shortcut gives the same answer with less bookkeeping. Find the alphabetically **smallest** and **largest** strings in one pass. They are the two most different strings, so whatever start they share is shared by every string that sorts between them. Then compare just those two, character by character. Both versions read each character at most a constant number of times.',
+      time: 'O(S), S = total characters',
+      space: 'O(1)',
+      timeRank: 2,
+      code: `function longestCommonPrefix(strs) {
+  // the alphabetically first and last strings differ the most,
+  // so what they share at the start, every string shares
+  let first = strs[0];
+  let last = strs[0];
+  for (const word of strs) {
+    if (word < first) first = word;
+    if (word > last) last = word;
+  }
+  let length = 0;
+  while (length < first.length && first[length] === last[length]) length++;
+  return first.slice(0, length);
+}`,
+    },
+  },
+  {
+    id: 37,
+    title: 'Longest Consecutive Sequence',
+    difficulty: 'Medium',
+    topic: 'Arrays & Hashing',
+    tags: ['Array', 'Hash Table', 'Set', 'Intern Classic'],
+    description:
+      'Given an unsorted array of integers `nums`, return the length of the longest run of **consecutive whole numbers** (like 4, 5, 6, 7) that can be made from its values. The values do not need to be next to each other in the array, and duplicates only count once.\n\nTry to do it in O(n) time, which rules out sorting.',
+    examples: [
+      { input: 'nums = [8,20,7,30,6,9]', output: '4', explanation: 'The longest run is 6, 7, 8, 9.' },
+      { input: 'nums = [1,2,0,1]', output: '3', explanation: 'The repeated 1 does not make the run longer: 0, 1, 2.' },
+      { input: 'nums = []', output: '0' },
+    ],
+    constraints: ['0 <= nums.length <= 10^5', '-10^9 <= nums[i] <= 10^9'],
+    hints: [
+      'Sorting would work but costs O(n log n). Putting every value in a Set lets you ask "is x here?" in O(1).',
+      'A run only needs to be counted once, starting from its smallest value. How can you tell that `x` is the smallest value of its run?',
+      '`x` starts a run exactly when `x - 1` is not in the Set. From each start, keep counting upward while the next value is present.',
+    ],
+    functionName: 'longestConsecutive',
+    params: [{ name: 'nums', type: 'number[]' }],
+    returns: 'number',
+    tests: [
+      { args: [[8, 20, 7, 30, 6, 9]], expected: 4 },
+      { args: [[1, 2, 0, 1]], expected: 3 },
+      { args: [[]], expected: 0 },
+      { args: [[5]], expected: 1 },
+      { args: [[7, 7, 7]], expected: 1 },
+      { args: [[-3, -1, -2, 10]], expected: 3 },
+      { args: [[1, 3, 5, 7]], expected: 1 },
+      { args: [[0, 3, 7, 2, 5, 8, 4, 6, 0, 1]], expected: 9 },
+      { args: [[10, 1, 11, 2, 12, 13]], expected: 4 },
+    ],
+    solution: {
+      approach:
+        'Put all values in a Set. A value `x` starts a run only if `x - 1` is missing; from each such start, count upward while `x + 1`, `x + 2`, ... exist. The inner counting looks nested, but every value is counted as part of exactly one run, so the total work is O(n).',
+      time: 'O(n)',
+      space: 'O(n)',
+      timeRank: 2,
+      code: `function longestConsecutive(nums) {
+  const values = new Set(nums);
+  let best = 0;
+  for (const start of values) {
+    if (values.has(start - 1)) continue; // not the start of a run
+    let length = 1;
+    while (values.has(start + length)) length++;
+    best = Math.max(best, length);
+  }
+  return best;
+}`,
+    },
+  },
+  {
+    id: 38,
+    title: 'Subarray Sum Equals K',
+    difficulty: 'Medium',
+    topic: 'Arrays & Hashing',
+    tags: ['Array', 'Hash Table', 'Prefix Sum', 'Intern Classic'],
+    description:
+      'Given an integer array `nums` and an integer `k`, return how many **contiguous subarrays** add up to exactly `k`. A contiguous subarray is a non-empty run of neighbouring elements.\n\nThe values can be negative or zero, so a sliding window will not work here.',
+    examples: [
+      { input: 'nums = [1,2,3], k = 3', output: '2', explanation: 'The subarrays [1,2] and [3] both sum to 3.' },
+      { input: 'nums = [1,-1,0], k = 0', output: '3', explanation: '[1,-1], [0] and [1,-1,0] all sum to 0.' },
+      { input: 'nums = [3,4,7,-2,2], k = 7', output: '3', explanation: '[3,4], [7] and [7,-2,2] each add up to 7.' },
+    ],
+    constraints: ['1 <= nums.length <= 2 * 10^4', '-1000 <= nums[i] <= 1000', '-10^7 <= k <= 10^7'],
+    hints: [
+      'Trying every start and end pair works but is O(n²). Could a running total help?',
+      'If `prefix[j]` is the sum of the first `j` values, the subarray from `i` to `j - 1` sums to `prefix[j] - prefix[i]`.',
+      'At each step you want to know how many **earlier** running totals equal `currentSum - k`. Which structure answers that instantly? Remember the empty prefix, whose sum is 0.',
+    ],
+    functionName: 'subarraySum',
+    params: [{ name: 'nums', type: 'number[]' }, { name: 'k', type: 'number' }],
+    returns: 'number',
+    tests: [
+      { args: [[1, 2, 3], 3], expected: 2 },
+      { args: [[1, -1, 0], 0], expected: 3 },
+      { args: [[3, 4, 7, -2, 2], 7], expected: 3 },
+      { args: [[1], 0], expected: 0 },
+      { args: [[5], 5], expected: 1 },
+      { args: [[0, 0, 0], 0], expected: 6 },
+      { args: [[1, 1, 1], 2], expected: 2 },
+      { args: [[-1, -1, 1], 0], expected: 1 },
+      { args: [[2, 2, 2, 2], 4], expected: 3 },
+      { args: [[-2, 5, -3, 4], 4], expected: 2 },
+    ],
+    solution: {
+      approach:
+        'Keep a running sum and a Map from each running sum seen so far to how many times it occurred, starting with `{0: 1}` for the empty prefix. At each element, any earlier running sum equal to `sum - k` marks the start of a subarray ending here that adds up to `k`, so add its count to the answer, then record the current sum.',
+      time: 'O(n)',
+      space: 'O(n)',
+      timeRank: 2,
+      code: `function subarraySum(nums, k) {
+  const seen = new Map([[0, 1]]); // running sum -> times seen
+  let sum = 0;
+  let count = 0;
+  for (const n of nums) {
+    sum += n;
+    count += seen.get(sum - k) ?? 0;
+    seen.set(sum, (seen.get(sum) ?? 0) + 1);
+  }
+  return count;
+}`,
+    },
+  },
 
   // ======================= TWO POINTERS =======================
   {
@@ -522,6 +941,210 @@ const RAW_PROBLEMS = [
 }`,
     },
   },
+  {
+    id: 39,
+    title: 'Move Zeroes',
+    difficulty: 'Easy',
+    topic: 'Two Pointers',
+    tags: ['Array', 'Two Pointers', 'In-Place', 'Intern Classic'],
+    description:
+      'Given an integer array `nums`, move every `0` to the end while keeping all the other values in their original order.\n\nChange the array **in place** instead of building a new one. The tests check what your function returns, so finish with `return nums`.',
+    examples: [
+      { input: 'nums = [4,0,5,0,0,6]', output: '[4,5,6,0,0,0]' },
+      { input: 'nums = [0]', output: '[0]' },
+      { input: 'nums = [0,0,1]', output: '[1,0,0]' },
+    ],
+    constraints: ['1 <= nums.length <= 10^4', '-2^31 <= nums[i] <= 2^31 - 1'],
+    hints: [
+      'Deleting zeros with `splice` inside a loop shifts the rest of the array every time, which adds up to O(n²). Try to touch each element only a constant number of times.',
+      'Keep a "write" index that marks where the next non-zero value should go.',
+      'Move each non-zero value to the write index (a swap works nicely) and advance it. When you are done, what is left behind the write index?',
+    ],
+    functionName: 'moveZeroes',
+    params: [{ name: 'nums', type: 'number[]' }],
+    returns: 'number[]',
+    tests: [
+      { args: [[4, 0, 5, 0, 0, 6]], expected: [4, 5, 6, 0, 0, 0] },
+      { args: [[0]], expected: [0] },
+      { args: [[0, 0, 1]], expected: [1, 0, 0] },
+      { args: [[1, 2, 3]], expected: [1, 2, 3] },
+      { args: [[0, 0, 0]], expected: [0, 0, 0] },
+      { args: [[7]], expected: [7] },
+      { args: [[-1, 0, -2]], expected: [-1, -2, 0] },
+      { args: [[3, 0]], expected: [3, 0] },
+      { args: [[0, 2, 0, 2]], expected: [2, 2, 0, 0] },
+    ],
+    solution: {
+      approach:
+        'Use two indices. `read` visits every element; `write` marks where the next non-zero value belongs. Whenever `read` finds a non-zero, swap it into position `write` and advance `write`. Non-zero values keep their order, and the zeros they were swapped with end up collected at the back.',
+      time: 'O(n)',
+      space: 'O(1)',
+      timeRank: 2,
+      code: `function moveZeroes(nums) {
+  let write = 0; // next slot for a non-zero value
+  for (let read = 0; read < nums.length; read++) {
+    if (nums[read] !== 0) {
+      [nums[write], nums[read]] = [nums[read], nums[write]];
+      write++;
+    }
+  }
+  return nums;
+}`,
+    },
+  },
+  {
+    id: 40,
+    title: 'Merge Sorted Arrays',
+    difficulty: 'Easy',
+    topic: 'Two Pointers',
+    tags: ['Array', 'Two Pointers', 'Sorting', 'Intern Classic'],
+    description:
+      'You are given two arrays `a` and `b`, each already sorted in **ascending** order. Return one ascending array that contains every value from both.\n\nDon\'t call `.sort()`. The point is to take advantage of the fact that both inputs are already sorted.',
+    examples: [
+      { input: 'a = [1,4,7], b = [2,3,9]', output: '[1,2,3,4,7,9]' },
+      { input: 'a = [], b = [5,6]', output: '[5,6]' },
+      { input: 'a = [1,1], b = [1]', output: '[1,1,1]' },
+    ],
+    constraints: ['0 <= a.length, b.length <= 10^4', '-10^9 <= a[i], b[i] <= 10^9', 'a and b are sorted in non-decreasing order'],
+    hints: [
+      'The smallest value overall must be at the front of `a` or at the front of `b`.',
+      'Keep one index into each array and repeatedly take the smaller of the two values they point at.',
+      'When one array runs out, whatever is left in the other one is already sorted.',
+    ],
+    functionName: 'mergeSorted',
+    params: [{ name: 'a', type: 'number[]' }, { name: 'b', type: 'number[]' }],
+    returns: 'number[]',
+    tests: [
+      { args: [[1, 4, 7], [2, 3, 9]], expected: [1, 2, 3, 4, 7, 9] },
+      { args: [[], [5, 6]], expected: [5, 6] },
+      { args: [[1, 1], [1]], expected: [1, 1, 1] },
+      { args: [[], []], expected: [] },
+      { args: [[3], []], expected: [3] },
+      { args: [[2], [1]], expected: [1, 2] },
+      { args: [[-5, 0], [-3, 10]], expected: [-5, -3, 0, 10] },
+      { args: [[1, 2, 3], [4, 5, 6]], expected: [1, 2, 3, 4, 5, 6] },
+      { args: [[4, 5, 6], [1, 2, 3]], expected: [1, 2, 3, 4, 5, 6] },
+    ],
+    solution: {
+      approach:
+        'Walk both arrays with one index each. At every step, append the smaller of `a[i]` and `b[j]` and advance that index. When one array is used up, append the rest of the other. Each value is copied exactly once.',
+      time: 'O(n + m)',
+      space: 'O(n + m) for the output',
+      timeRank: 2,
+      code: `function mergeSorted(a, b) {
+  const out = [];
+  let i = 0;
+  let j = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] <= b[j]) out.push(a[i++]);
+    else out.push(b[j++]);
+  }
+  while (i < a.length) out.push(a[i++]);
+  while (j < b.length) out.push(b[j++]);
+  return out;
+}`,
+    },
+  },
+  {
+    id: 41,
+    title: 'Is Subsequence',
+    difficulty: 'Easy',
+    topic: 'Two Pointers',
+    tags: ['String', 'Two Pointers', 'Greedy', 'Intern Classic'],
+    description:
+      'Given two strings `s` and `t`, return `true` if `s` is a **subsequence** of `t`.\n\nA subsequence is what remains after deleting zero or more characters from a string without changing the order of the rest. For example, `"cot"` is a subsequence of `"coconut"`, but `"toc"` is not.',
+    examples: [
+      { input: 's = "hlo", t = "hello"', output: 'true' },
+      { input: 's = "oh", t = "hello"', output: 'false', explanation: 'Both letters are in t, but the "o" comes after the "h".' },
+      { input: 's = "", t = "abc"', output: 'true', explanation: 'The empty string is a subsequence of every string.' },
+    ],
+    constraints: ['0 <= s.length <= 100', '0 <= t.length <= 10^4', 's and t consist of lowercase English letters'],
+    hints: [
+      'Being greedy is safe here: match each character of `s` as early in `t` as you can.',
+      'Use one index for `s` and one for `t`. Which one moves on every step, and which only moves on a match?',
+      'If the index into `s` reaches the end, every character was found in order.',
+    ],
+    functionName: 'isSubsequence',
+    params: [{ name: 's', type: 'string' }, { name: 't', type: 'string' }],
+    returns: 'boolean',
+    tests: [
+      { args: ['hlo', 'hello'], expected: true },
+      { args: ['oh', 'hello'], expected: false },
+      { args: ['', 'abc'], expected: true },
+      { args: ['', ''], expected: true },
+      { args: ['abc', ''], expected: false },
+      { args: ['abc', 'abc'], expected: true },
+      { args: ['aa', 'bab'], expected: false },
+      { args: ['z', 'abcz'], expected: true },
+      { args: ['cot', 'coconut'], expected: true },
+      { args: ['toc', 'coconut'], expected: false },
+    ],
+    solution: {
+      approach:
+        'Walk through `t` once while keeping an index `i` into `s`. Whenever the current character of `t` matches `s[i]`, move `i` forward. Matching as early as possible never hurts, because it leaves the most of `t` for the remaining characters. `s` is a subsequence exactly when `i` reaches `s.length`.',
+      time: 'O(n + m)',
+      space: 'O(1)',
+      timeRank: 2,
+      code: `function isSubsequence(s, t) {
+  let i = 0; // next character of s to find
+  for (let j = 0; j < t.length && i < s.length; j++) {
+    if (s[i] === t[j]) i++;
+  }
+  return i === s.length;
+}`,
+    },
+  },
+  {
+    id: 42,
+    title: 'Two Sum on a Sorted Array',
+    difficulty: 'Medium',
+    topic: 'Two Pointers',
+    tags: ['Array', 'Two Pointers', 'Binary Search', 'Intern Classic'],
+    description:
+      'You are given an array `numbers` sorted in **ascending** order and a number `target`. Find the two different positions whose values add up to `target` and return their **0-based** indices as `[i, j]` with `i < j`.\n\nThere is always exactly one answer. Use only **O(1) extra space**, so a hash map is not allowed.',
+    examples: [
+      { input: 'numbers = [1,3,4,6,11], target = 10', output: '[2,3]', explanation: 'numbers[2] + numbers[3] = 4 + 6 = 10.' },
+      { input: 'numbers = [-4,-1,2,7], target = 1', output: '[1,2]' },
+      { input: 'numbers = [5,5], target = 10', output: '[0,1]' },
+    ],
+    constraints: ['2 <= numbers.length <= 3 * 10^4', '-1000 <= numbers[i] <= 1000', 'numbers is sorted in non-decreasing order', 'Exactly one answer exists'],
+    hints: [
+      'Look at the smallest and the largest values. If even those two add up to too much, can the largest value be part of any answer?',
+      'Start one index at each end of the array.',
+      'If the pair adds up to more than `target`, which index should move to make the sum smaller? And if it adds up to less?',
+    ],
+    functionName: 'twoSumSorted',
+    params: [{ name: 'numbers', type: 'number[]' }, { name: 'target', type: 'number' }],
+    returns: 'number[]',
+    tests: [
+      { args: [[1, 3, 4, 6, 11], 10], expected: [2, 3] },
+      { args: [[-4, -1, 2, 7], 1], expected: [1, 2] },
+      { args: [[5, 5], 10], expected: [0, 1] },
+      { args: [[1, 2], 3], expected: [0, 1] },
+      { args: [[-3, -2, 0, 5], -5], expected: [0, 1] },
+      { args: [[0, 0, 3, 4], 0], expected: [0, 1] },
+      { args: [[1, 2, 3, 9, 12], 21], expected: [3, 4] },
+      { args: [[2, 3, 4], 6], expected: [0, 2] },
+    ],
+    solution: {
+      approach:
+        'Put `left` at the start and `right` at the end. If the pair sums to `target`, you are done. If the sum is too small, the only way to grow it is to move `left` right; if it is too big, move `right` left. Each move rules out a value that cannot be in the answer, so the pointers meet the answer in at most n steps.',
+      time: 'O(n)',
+      space: 'O(1)',
+      timeRank: 2,
+      code: `function twoSumSorted(numbers, target) {
+  let left = 0;
+  let right = numbers.length - 1;
+  while (left < right) {
+    const sum = numbers[left] + numbers[right];
+    if (sum === target) return [left, right];
+    if (sum < target) left++; // need a bigger sum
+    else right--; // need a smaller sum
+  }
+  return [];
+}`,
+    },
+  },
 
   // ======================= SLIDING WINDOW =======================
   {
@@ -679,6 +1302,57 @@ const RAW_PROBLEMS = [
 }`,
     },
   },
+  {
+    id: 43,
+    title: 'Max Sum of K in a Row',
+    difficulty: 'Easy',
+    topic: 'Sliding Window',
+    tags: ['Array', 'Sliding Window', 'Intern Classic'],
+    description:
+      'Given an integer array `nums` and a number `k`, return the **largest sum** you can get by adding up `k` consecutive elements.',
+    examples: [
+      { input: 'nums = [2,1,5,1,3,2], k = 3', output: '9', explanation: 'The window [5,1,3] adds up to 9.' },
+      { input: 'nums = [4,-1,2], k = 1', output: '4' },
+      { input: 'nums = [-3,-5,-2,-8], k = 2', output: '-7', explanation: 'Every window is negative; [-5,-2] is the least negative.' },
+    ],
+    constraints: ['1 <= k <= nums.length <= 10^5', '-10^4 <= nums[i] <= 10^4'],
+    hints: [
+      'Adding up every window from scratch costs O(n · k). Two neighbouring windows share almost all of their elements.',
+      'When the window slides one step to the right, exactly one value enters and one value leaves.',
+      'Start your "best so far" from the first window\'s sum, not from 0, or inputs where every number is negative will go wrong.',
+    ],
+    functionName: 'maxSumOfK',
+    params: [{ name: 'nums', type: 'number[]' }, { name: 'k', type: 'number' }],
+    returns: 'number',
+    tests: [
+      { args: [[2, 1, 5, 1, 3, 2], 3], expected: 9 },
+      { args: [[4, -1, 2], 1], expected: 4 },
+      { args: [[-3, -5, -2, -8], 2], expected: -7 },
+      { args: [[5], 1], expected: 5 },
+      { args: [[1, 2, 3], 3], expected: 6 },
+      { args: [[0, 0, 0], 2], expected: 0 },
+      { args: [[7, 7, 1, 1], 2], expected: 14 },
+      { args: [[1, -2, 3, 10], 2], expected: 13 },
+      { args: [[-1, -1, -1], 1], expected: -1 },
+    ],
+    solution: {
+      approach:
+        'Add up the first `k` values to get the first window. Then slide the window one step at a time: add the value that enters on the right and subtract the one that leaves on the left. Track the largest window sum, starting from the first window so all-negative inputs work.',
+      time: 'O(n)',
+      space: 'O(1)',
+      timeRank: 2,
+      code: `function maxSumOfK(nums, k) {
+  let windowSum = 0;
+  for (let i = 0; i < k; i++) windowSum += nums[i];
+  let best = windowSum;
+  for (let i = k; i < nums.length; i++) {
+    windowSum += nums[i] - nums[i - k]; // add the new value, drop the old one
+    best = Math.max(best, windowSum);
+  }
+  return best;
+}`,
+    },
+  },
 
   // ======================= STACK =======================
   {
@@ -781,6 +1455,121 @@ const RAW_PROBLEMS = [
 }`,
     },
   },
+  {
+    id: 44,
+    title: 'Backspace String Compare',
+    difficulty: 'Easy',
+    topic: 'Stack',
+    tags: ['String', 'Stack', 'Two Pointers', 'Intern Classic'],
+    description:
+      'Two strings `s` and `t` are typed into two empty text editors. Each `#` is a press of the backspace key, which deletes the character just before it. Return `true` if both editors end up showing the same text.\n\nPressing backspace when the editor is already empty does nothing.',
+    examples: [
+      { input: 's = "cat#r", t = "car"', output: 'true', explanation: 'The # deletes the "t", so both editors show "car".' },
+      { input: 's = "a##b", t = "#b"', output: 'true', explanation: 'Backspaces on empty text are ignored; both editors show "b".' },
+      { input: 's = "xy#", t = "xz"', output: 'false' },
+    ],
+    constraints: ['1 <= s.length, t.length <= 200', 's and t contain only lowercase letters and "#"'],
+    hints: [
+      'Simulate the editor. Which data structure lets you add a character and also undo the most recent one?',
+      'Push letters onto a stack and pop when you see `#` (popping an empty stack should do nothing). Do this for both strings.',
+      'Then compare what is left. Follow-up: can you do it with O(1) extra space by reading both strings from the end?',
+    ],
+    functionName: 'backspaceCompare',
+    params: [{ name: 's', type: 'string' }, { name: 't', type: 'string' }],
+    returns: 'boolean',
+    tests: [
+      { args: ['cat#r', 'car'], expected: true },
+      { args: ['a##b', '#b'], expected: true },
+      { args: ['xy#', 'xz'], expected: false },
+      { args: ['###', '#'], expected: true },
+      { args: ['a#', 'b#'], expected: true },
+      { args: ['ab', 'ba'], expected: false },
+      { args: ['abc#d', 'abzz##d'], expected: true },
+      { args: ['a', 'a#'], expected: false },
+      { args: ['aaa', 'aaa'], expected: true },
+    ],
+    solution: {
+      approach:
+        'Rebuild the final text of each editor with a stack: push letters, pop on `#` (an empty pop does nothing), then compare the two results.\n\n**Follow-up:** for O(1) space, walk both strings from the end, keeping a count of pending backspaces for each, and compare the characters that survive one at a time.',
+      time: 'O(n + m)',
+      space: 'O(n + m)',
+      timeRank: 2,
+      code: `function backspaceCompare(s, t) {
+  const type = (text) => {
+    const stack = [];
+    for (const ch of text) {
+      if (ch === '#') stack.pop(); // popping an empty stack does nothing
+      else stack.push(ch);
+    }
+    return stack.join('');
+  };
+  return type(s) === type(t);
+}`,
+    },
+  },
+  {
+    id: 45,
+    title: 'Evaluate Reverse Polish Notation',
+    difficulty: 'Medium',
+    topic: 'Stack',
+    tags: ['Array', 'Stack', 'Math', 'Intern Classic'],
+    description:
+      'In **Reverse Polish Notation** (also called postfix), every operator comes after its two operands. For example, `3 4 +` means 3 + 4, and `5 1 2 + *` means 5 × (1 + 2).\n\nGiven the tokens of a valid expression as an array of strings, return its value. The operators are `+`, `-`, `*` and `/`. Division between two integers **truncates toward zero** (use `Math.trunc`), so `7 / -2` is `-3`.',
+    examples: [
+      { input: 'tokens = ["3","4","+","2","*"]', output: '14', explanation: '(3 + 4) × 2 = 14.' },
+      { input: 'tokens = ["5","1","2","+","*"]', output: '15' },
+      { input: 'tokens = ["7","-2","/"]', output: '-3', explanation: '7 / -2 = -3.5, which truncates toward zero to -3.' },
+    ],
+    constraints: [
+      '1 <= tokens.length <= 10^4',
+      'Each token is an operator or an integer between -200 and 200',
+      'The expression is valid and never divides by zero',
+      'Every intermediate result fits in a 32-bit integer',
+    ],
+    hints: [
+      'Read the tokens from left to right. Where can numbers wait until the operator that uses them shows up?',
+      'Push numbers onto a stack. When you meet an operator, its two operands are the top two values of the stack.',
+      'The first value you pop is the **right** operand. That matters for `-` and `/`. Push the result back on; the last value left is the answer.',
+    ],
+    functionName: 'evalRPN',
+    params: [{ name: 'tokens', type: 'string[]' }],
+    returns: 'number',
+    tests: [
+      { args: [['3', '4', '+', '2', '*']], expected: 14 },
+      { args: [['5', '1', '2', '+', '*']], expected: 15 },
+      { args: [['7', '-2', '/']], expected: -3 },
+      { args: [['42']], expected: 42 },
+      { args: [['-5']], expected: -5 },
+      { args: [['10', '3', '-']], expected: 7 },
+      { args: [['-7', '2', '/']], expected: -3 },
+      { args: [['0', '3', '/']], expected: 0 },
+      { args: [['2', '3', '4', '*', '+', '5', '-']], expected: 9 },
+      { args: [['-3', '-4', '*', '6', '/']], expected: 2 },
+    ],
+    solution: {
+      approach:
+        'Scan the tokens with a stack. Numbers are pushed. An operator pops its right operand, then its left operand, applies the operation (using `Math.trunc` for division) and pushes the result. A valid expression leaves exactly one value on the stack.',
+      time: 'O(n)',
+      space: 'O(n)',
+      timeRank: 2,
+      code: `function evalRPN(tokens) {
+  const stack = [];
+  for (const token of tokens) {
+    if (token === '+' || token === '-' || token === '*' || token === '/') {
+      const right = stack.pop(); // popped first
+      const left = stack.pop();
+      if (token === '+') stack.push(left + right);
+      else if (token === '-') stack.push(left - right);
+      else if (token === '*') stack.push(left * right);
+      else stack.push(Math.trunc(left / right));
+    } else {
+      stack.push(Number(token));
+    }
+  }
+  return stack.pop();
+}`,
+    },
+  },
 
   // ======================= BINARY SEARCH =======================
   {
@@ -870,6 +1659,58 @@ const RAW_PROBLEMS = [
     else hi = mid;
   }
   return nums[lo];
+}`,
+    },
+  },
+  {
+    id: 46,
+    title: 'Search Insert Position',
+    difficulty: 'Easy',
+    topic: 'Binary Search',
+    tags: ['Array', 'Binary Search', 'Intern Classic'],
+    description:
+      'Given a sorted array of **distinct** integers `nums` and a number `target`, return the index of `target` if it is in the array. If it is not, return the index where it would need to be inserted to keep the array sorted.\n\nAim for O(log n) time.',
+    examples: [
+      { input: 'nums = [2,4,6,8], target = 6', output: '2' },
+      { input: 'nums = [2,4,6,8], target = 5', output: '2', explanation: '5 belongs between 4 and 6, at index 2.' },
+      { input: 'nums = [2,4,6,8], target = 9', output: '4', explanation: '9 is bigger than everything, so it goes at the very end.' },
+    ],
+    constraints: ['1 <= nums.length <= 10^4', '-10^4 <= nums[i], target <= 10^4', 'nums contains distinct values sorted in ascending order'],
+    hints: [
+      'A linear scan works but takes O(n). The array is sorted, so think about binary search.',
+      'Whether or not `target` is present, you are really looking for the first index whose value is **at least** `target`.',
+      'Let the search range include `nums.length`, since inserting at the very end is possible. When the range shrinks to a single spot, that spot is the answer.',
+    ],
+    functionName: 'searchInsert',
+    params: [{ name: 'nums', type: 'number[]' }, { name: 'target', type: 'number' }],
+    returns: 'number',
+    tests: [
+      { args: [[2, 4, 6, 8], 6], expected: 2 },
+      { args: [[2, 4, 6, 8], 5], expected: 2 },
+      { args: [[2, 4, 6, 8], 9], expected: 4 },
+      { args: [[2, 4, 6, 8], 1], expected: 0 },
+      { args: [[2, 4, 6, 8], 2], expected: 0 },
+      { args: [[2, 4, 6, 8], 8], expected: 3 },
+      { args: [[7], 7], expected: 0 },
+      { args: [[7], 3], expected: 0 },
+      { args: [[7], 10], expected: 1 },
+      { args: [[-5, -2, 0, 3], -1], expected: 2 },
+    ],
+    solution: {
+      approach:
+        'Binary search for the first index whose value is `>= target`. Keep the answer inside `[lo, hi]`, starting with `hi = nums.length` so "insert at the end" is possible. If `nums[mid]` is smaller than `target`, the answer is to the right of `mid`; otherwise `mid` itself could be the answer. When `lo === hi` the range holds a single index: the answer.',
+      time: 'O(log n)',
+      space: 'O(1)',
+      timeRank: 1,
+      code: `function searchInsert(nums, target) {
+  let lo = 0;
+  let hi = nums.length; // the answer is always in [lo, hi]
+  while (lo < hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (nums[mid] < target) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
 }`,
     },
   },
@@ -967,6 +1808,158 @@ const RAW_PROBLEMS = [
   }
   tail.next = list1 ?? list2;
   return dummy.next;
+}`,
+    },
+  },
+  {
+    id: 47,
+    title: 'Middle of a Linked List',
+    difficulty: 'Easy',
+    topic: 'Linked List',
+    tags: ['Linked List', 'Two Pointers', 'Intern Classic'],
+    description:
+      'Given the `head` of a singly linked list, return its **middle node**. When the list has an even number of nodes there are two middle nodes; return the **second** one.\n\nThe expected output shows the list from the returned node to the end.',
+    examples: [
+      { input: 'head = [10,20,30]', output: '[20,30]' },
+      { input: 'head = [4,8,15,16]', output: '[15,16]', explanation: 'The two middle nodes are 8 and 15; return the second one.' },
+      { input: 'head = [7]', output: '[7]' },
+    ],
+    constraints: ['The number of nodes in the list is in the range [1, 100].', '-100 <= Node.val <= 100'],
+    hints: [
+      'One way: count the nodes in a first pass, then walk half that many steps. Can you find the middle in a single pass?',
+      'Use two pointers that both start at the head but move at different speeds.',
+      'If one pointer moves twice as fast as the other, where is the slow one when the fast one runs off the end?',
+    ],
+    functionName: 'middleNode',
+    params: [{ name: 'head', type: 'ListNode' }],
+    returns: 'ListNode',
+    tests: [
+      { args: [[10, 20, 30]], expected: [20, 30] },
+      { args: [[4, 8, 15, 16]], expected: [15, 16] },
+      { args: [[7]], expected: [7] },
+      { args: [[1, 2]], expected: [2] },
+      { args: [[1, 2, 3, 4, 5, 6]], expected: [4, 5, 6] },
+      { args: [[-1, -2, -3, -4, -5]], expected: [-3, -4, -5] },
+      { args: [[5, 5, 5, 5]], expected: [5, 5] },
+    ],
+    solution: {
+      approach:
+        'Move `slow` one node at a time and `fast` two nodes at a time. When `fast` can no longer take a full double step, `slow` has covered half the distance and sits on the middle node (the second middle for an even length).',
+      time: 'O(n)',
+      space: 'O(1)',
+      timeRank: 2,
+      code: `function middleNode(head) {
+  let slow = head;
+  let fast = head;
+  while (fast && fast.next) {
+    slow = slow.next;
+    fast = fast.next.next;
+  }
+  return slow;
+}`,
+    },
+  },
+  {
+    id: 48,
+    title: 'Remove Nth Node From End',
+    difficulty: 'Medium',
+    topic: 'Linked List',
+    tags: ['Linked List', 'Two Pointers', 'Intern Classic'],
+    description:
+      'Given the `head` of a linked list and a number `n`, remove the `n`-th node **counting from the end** and return the head of the updated list. `n = 1` means the last node.\n\nTry to do it in a single pass over the list.',
+    examples: [
+      { input: 'head = [10,20,30,40], n = 1', output: '[10,20,30]' },
+      { input: 'head = [10,20,30,40], n = 4', output: '[20,30,40]', explanation: 'The 4th node from the end is the head itself.' },
+      { input: 'head = [1], n = 1', output: '[]' },
+    ],
+    constraints: ['The number of nodes in the list is in the range [1, 30].', '-100 <= Node.val <= 100', '1 <= n <= number of nodes'],
+    hints: [
+      'Removing a node means changing the `next` pointer of the node **before** it. What happens when the node to remove is the head, which has nothing before it?',
+      'A dummy node placed in front of the head gives every real node a predecessor.',
+      'Put a gap of `n` nodes between two pointers, then move them forward together. When the leading pointer reaches the end, where is the trailing one?',
+    ],
+    functionName: 'removeNthFromEnd',
+    params: [{ name: 'head', type: 'ListNode' }, { name: 'n', type: 'number' }],
+    returns: 'ListNode',
+    tests: [
+      { args: [[10, 20, 30, 40], 1], expected: [10, 20, 30] },
+      { args: [[10, 20, 30, 40], 4], expected: [20, 30, 40] },
+      { args: [[1], 1], expected: [] },
+      { args: [[1, 2], 1], expected: [1] },
+      { args: [[1, 2], 2], expected: [2] },
+      { args: [[1, 2, 3, 4, 5], 3], expected: [1, 2, 4, 5] },
+      { args: [[9, 8, 7], 2], expected: [9, 7] },
+      { args: [[-1, -1, -1], 2], expected: [-1, -1] },
+    ],
+    solution: {
+      approach:
+        'Put a dummy node in front of the head so even the head has a predecessor. Move a `lead` pointer `n` steps ahead of a `trail` pointer, then advance both until `lead` is on the last node. `trail` is now just before the node to delete, so skip over it with `trail.next = trail.next.next`. Return `dummy.next`, which is the new head if the old one was removed.',
+      time: 'O(n)',
+      space: 'O(1)',
+      timeRank: 2,
+      code: `function removeNthFromEnd(head, n) {
+  const dummy = new ListNode(0, head);
+  let lead = dummy;
+  let trail = dummy;
+  for (let step = 0; step < n; step++) lead = lead.next;
+  // keep the gap of n nodes until lead is on the last node
+  while (lead.next) {
+    lead = lead.next;
+    trail = trail.next;
+  }
+  trail.next = trail.next.next; // skip the node being removed
+  return dummy.next;
+}`,
+    },
+  },
+  {
+    id: 55,
+    title: 'Linked List Cycle',
+    difficulty: 'Easy',
+    topic: 'Linked List',
+    tags: ['Linked List', 'Two Pointers', 'Hash Table'],
+    description:
+      'Given the `head` of a linked list, return `true` if the list contains a **cycle**: some node whose `next` pointer leads back to an earlier node, so following `next` would go on forever. Otherwise return `false`.\n\nIn the examples, a list is written as its values plus a number `pos`: the index of the node that the last node points back to, or `-1` if the last node points to `null`. `pos` is only how the tests describe the input. It is **not** passed to your function, which receives just `head`.\n\nCan you solve it with O(1) extra memory?',
+    examples: [
+      { input: 'head = [4,7,1,9], pos = 1', output: 'true', explanation: 'The last node (9) links back to the node at index 1 (7).' },
+      { input: 'head = [5,6], pos = 0', output: 'true', explanation: 'The last node links back to the head.' },
+      { input: 'head = [8,3,5], pos = -1', output: 'false', explanation: 'The last node points to null, so the list ends.' },
+    ],
+    constraints: ['The number of nodes in the list is in the range [0, 10^4].', '-10^5 <= Node.val <= 10^5', 'pos is -1 or a valid index in the list'],
+    hints: [
+      'A first version: walk the list and remember every node you visit in a Set. Meeting a node a second time means there is a cycle. That costs O(n) memory, though.',
+      'Picture two runners on a track, one faster than the other. If the track is a loop, what eventually happens?',
+      'Move one pointer one step at a time and another two steps at a time. Think about what each possible outcome tells you: the fast one reaching `null`, or the two meeting.',
+    ],
+    functionName: 'hasCycle',
+    params: [{ name: 'head', type: 'ListNodeCycle' }],
+    returns: 'boolean',
+    tests: [
+      { args: [{ values: [4, 7, 1, 9], pos: 1 }], expected: true },
+      { args: [{ values: [5, 6], pos: 0 }], expected: true },
+      { args: [{ values: [8, 3, 5], pos: -1 }], expected: false },
+      { args: [{ values: [], pos: -1 }], expected: false },
+      { args: [{ values: [1], pos: -1 }], expected: false },
+      { args: [{ values: [1], pos: 0 }], expected: true },
+      { args: [{ values: [2, 4, 6, 8], pos: 3 }], expected: true },
+      { args: [{ values: [1, 2, 3, 4, 5], pos: 0 }], expected: true },
+      { args: [{ values: [1, 1, 1, 1], pos: -1 }], expected: false },
+    ],
+    solution: {
+      approach:
+        "Floyd's cycle detection (tortoise and hare). Move `slow` one node per step and `fast` two nodes per step. Without a cycle, `fast` reaches the end of the list. With a cycle, both pointers end up going round the loop, and since `fast` gains one node on `slow` every step, it must land on `slow` eventually. Only two pointers are stored, so the extra space is O(1).",
+      time: 'O(n)',
+      space: 'O(1)',
+      timeRank: 2,
+      code: `function hasCycle(head) {
+  let slow = head;
+  let fast = head;
+  while (fast && fast.next) {
+    slow = slow.next;
+    fast = fast.next.next;
+    if (slow === fast) return true; // fast caught up inside a loop
+  }
+  return false;
 }`,
     },
   },
@@ -1099,6 +2092,205 @@ const RAW_PROBLEMS = [
 }`,
     },
   },
+  {
+    id: 49,
+    title: 'Same Tree',
+    difficulty: 'Easy',
+    topic: 'Trees',
+    tags: ['Tree', 'DFS', 'Recursion', 'Intern Classic'],
+    description:
+      'Given the roots of two binary trees `p` and `q`, return `true` if they are the same tree: the same **shape**, with the same **value** in every matching position.',
+    examples: [
+      { input: 'p = [4,2,7], q = [4,2,7]', output: 'true' },
+      { input: 'p = [5,3], q = [5,null,3]', output: 'false', explanation: 'The values match, but 3 is a left child in p and a right child in q.' },
+      { input: 'p = [1,2,1], q = [1,1,2]', output: 'false' },
+    ],
+    constraints: ['The number of nodes in each tree is in the range [0, 100].', '-10^4 <= Node.val <= 10^4'],
+    hints: [
+      'Two trees are equal when their roots match, their left subtrees are equal and their right subtrees are equal. That description is already recursive.',
+      'Sort out the base cases first: what if both nodes are null? What if only one of them is?',
+      'When both nodes exist, compare their values, then compare the left children with each other and the right children with each other.',
+    ],
+    functionName: 'isSameTree',
+    params: [{ name: 'p', type: 'TreeNode' }, { name: 'q', type: 'TreeNode' }],
+    returns: 'boolean',
+    tests: [
+      { args: [[4, 2, 7], [4, 2, 7]], expected: true },
+      { args: [[5, 3], [5, null, 3]], expected: false },
+      { args: [[1, 2, 1], [1, 1, 2]], expected: false },
+      { args: [[], []], expected: true },
+      { args: [[1], []], expected: false },
+      { args: [[], [1]], expected: false },
+      { args: [[1, 2, 3, 4], [1, 2, 3, 5]], expected: false },
+      { args: [[-1, -2], [-1, -2]], expected: true },
+      { args: [[2, 2, 2], [2, 2, 2]], expected: true },
+    ],
+    solution: {
+      approach:
+        'Recurse on both trees together. Two null nodes are equal; one null and one real node are not. Otherwise the values must match and the left pair and right pair of subtrees must both be the same tree.',
+      time: 'O(n)',
+      space: 'O(h) recursion stack',
+      timeRank: 2,
+      code: `function isSameTree(p, q) {
+  if (!p && !q) return true;
+  if (!p || !q || p.val !== q.val) return false;
+  return isSameTree(p.left, q.left) && isSameTree(p.right, q.right);
+}`,
+    },
+  },
+  {
+    id: 50,
+    title: 'Symmetric Tree',
+    difficulty: 'Easy',
+    topic: 'Trees',
+    tags: ['Tree', 'DFS', 'BFS', 'Intern Classic'],
+    description:
+      'Given the `root` of a binary tree, return `true` if the tree is a **mirror image of itself** around its centre line, and `false` otherwise. An empty tree counts as symmetric.',
+    examples: [
+      { input: 'root = [7,3,3,1,5,5,1]', output: 'true' },
+      { input: 'root = [7,3,3,null,5,null,5]', output: 'false', explanation: 'Both 5s are right children, so the two sides do not mirror each other.' },
+      { input: 'root = [1]', output: 'true' },
+    ],
+    constraints: ['The number of nodes in the tree is in the range [0, 1000].', '-100 <= Node.val <= 100'],
+    hints: [
+      'The tree is symmetric when its left subtree is a mirror image of its right subtree. That means comparing **two** nodes at a time, not one.',
+      'Write a helper `mirror(a, b)` that decides whether two subtrees are mirror images of each other.',
+      'For `a` and `b` to mirror each other, their values must match, and the outer pair of children and the inner pair of children must mirror each other too.',
+    ],
+    functionName: 'isSymmetric',
+    params: [{ name: 'root', type: 'TreeNode' }],
+    returns: 'boolean',
+    tests: [
+      { args: [[7, 3, 3, 1, 5, 5, 1]], expected: true },
+      { args: [[7, 3, 3, null, 5, null, 5]], expected: false },
+      { args: [[1]], expected: true },
+      { args: [[]], expected: true },
+      { args: [[1, 2]], expected: false },
+      { args: [[1, 2, 3]], expected: false },
+      { args: [[1, -2, -2]], expected: true },
+      { args: [[2, 4, 4, null, 6, 6, null]], expected: true },
+      { args: [[1, 2, 2, 2, null, 2]], expected: false },
+    ],
+    solution: {
+      approach:
+        'Compare the left and right subtrees with a helper `mirror(a, b)`. Two nulls mirror each other; a null and a node do not. Otherwise the values must match, `a.left` must mirror `b.right` (the outer pair) and `a.right` must mirror `b.left` (the inner pair).',
+      time: 'O(n)',
+      space: 'O(h) recursion stack',
+      timeRank: 2,
+      code: `function isSymmetric(root) {
+  const mirror = (a, b) => {
+    if (!a && !b) return true;
+    if (!a || !b || a.val !== b.val) return false;
+    return mirror(a.left, b.right) && mirror(a.right, b.left);
+  };
+  return !root || mirror(root.left, root.right);
+}`,
+    },
+  },
+  {
+    id: 51,
+    title: 'Validate Binary Search Tree',
+    difficulty: 'Medium',
+    topic: 'Trees',
+    tags: ['Tree', 'DFS', 'Binary Search Tree', 'Intern Classic'],
+    description:
+      'Given the `root` of a binary tree, return `true` if it is a valid **binary search tree (BST)**.\n\nIn a valid BST, every value in a node\'s left subtree is **strictly smaller** than the node\'s value, every value in its right subtree is **strictly larger**, and both subtrees are valid BSTs themselves. Duplicate values are not allowed. An empty tree is a valid BST.',
+    examples: [
+      { input: 'root = [8,4,10,2,6]', output: 'true' },
+      {
+        input: 'root = [5,4,6,null,null,3,7]',
+        output: 'false',
+        explanation: '3 is a fine left child for 6, but it sits in the right subtree of 5, so it would have to be larger than 5.',
+      },
+      { input: 'root = [2,2]', output: 'false', explanation: 'Duplicates are not allowed.' },
+    ],
+    constraints: ['The number of nodes in the tree is in the range [0, 10^4].', '-2^31 <= Node.val <= 2^31 - 1'],
+    hints: [
+      'Checking only that each node is bigger than its left child and smaller than its right child is not enough. The second example shows why.',
+      'Each node has to fit inside a range of allowed values set by **all** of its ancestors, not just its parent.',
+      'Pass a lower and an upper bound down the recursion. How should the bounds change when you step into a left child? Into a right child?',
+    ],
+    functionName: 'isValidBST',
+    params: [{ name: 'root', type: 'TreeNode' }],
+    returns: 'boolean',
+    tests: [
+      { args: [[8, 4, 10, 2, 6]], expected: true },
+      { args: [[5, 4, 6, null, null, 3, 7]], expected: false },
+      { args: [[2, 2]], expected: false },
+      { args: [[]], expected: true },
+      { args: [[1]], expected: true },
+      { args: [[-3, -5, 0]], expected: true },
+      { args: [[10, 5, 15, null, null, 6, 20]], expected: false },
+      { args: [[3, 1, 5, null, 2, 4, 6]], expected: true },
+      { args: [[3, 1, 5, null, 4]], expected: false },
+      { args: [[1, null, 1]], expected: false },
+      { args: [[2147483647]], expected: true },
+    ],
+    solution: {
+      approach:
+        'Recurse with an allowed range `(low, high)`, starting from `(-Infinity, Infinity)`. A node is valid if `low < node.val < high`. Its left child inherits `(low, node.val)` and its right child `(node.val, high)`, so every ancestor\'s limit is carried down to the deepest nodes.',
+      time: 'O(n)',
+      space: 'O(h) recursion stack',
+      timeRank: 2,
+      code: `function isValidBST(root) {
+  const check = (node, low, high) => {
+    if (!node) return true;
+    if (node.val <= low || node.val >= high) return false;
+    // going left tightens the upper bound, going right the lower one
+    return check(node.left, low, node.val) && check(node.right, node.val, high);
+  };
+  return check(root, -Infinity, Infinity);
+}`,
+    },
+  },
+  {
+    id: 52,
+    title: 'Path Sum',
+    difficulty: 'Easy',
+    topic: 'Trees',
+    tags: ['Tree', 'DFS', 'Recursion', 'Intern Classic'],
+    description:
+      'Given the `root` of a binary tree and a number `target`, return `true` if some path from the root down to a **leaf** has values that add up to `target`.\n\nA leaf is a node with no children. An empty tree has no paths at all, so the answer for it is always `false`.',
+    examples: [
+      { input: 'root = [1,2,3], target = 4', output: 'true', explanation: 'The path 1 → 3 ends at a leaf and adds up to 4.' },
+      { input: 'root = [1,2,3], target = 1', output: 'false', explanation: 'The root is not a leaf, so a path has to continue down to 2 or 3.' },
+      { input: 'root = [], target = 0', output: 'false' },
+    ],
+    constraints: ['The number of nodes in the tree is in the range [0, 5000].', '-1000 <= Node.val <= 1000', '-1000 <= target <= 1000'],
+    hints: [
+      'As you move down the tree, keep track of how much of `target` is still left to reach.',
+      'At each node, subtract its value from what is left and pass the remainder on to its children.',
+      'Only check whether the remainder is exactly 0 when you are standing on a **leaf**. A missing child is not the end of a path.',
+    ],
+    functionName: 'hasPathSum',
+    params: [{ name: 'root', type: 'TreeNode' }, { name: 'target', type: 'number' }],
+    returns: 'boolean',
+    tests: [
+      { args: [[1, 2, 3], 4], expected: true },
+      { args: [[1, 2, 3], 1], expected: false },
+      { args: [[], 0], expected: false },
+      { args: [[7], 7], expected: true },
+      { args: [[1, 2], 1], expected: false },
+      { args: [[1, 2], 3], expected: true },
+      { args: [[-2, null, -3], -5], expected: true },
+      { args: [[10, 5, -3, 3, 2, null, 11], 18], expected: true },
+      { args: [[10, 5, -3, 3, 2, null, 11], 15], expected: false },
+      { args: [[0, 1, 1], 0], expected: false },
+    ],
+    solution: {
+      approach:
+        'Recurse with the amount still needed. An empty tree never matches. At a node, subtract its value; if the node is a leaf, the path works exactly when nothing is left. Otherwise try the left and right subtrees with the new remainder.',
+      time: 'O(n)',
+      space: 'O(h) recursion stack',
+      timeRank: 2,
+      code: `function hasPathSum(root, target) {
+  if (!root) return false;
+  const remaining = target - root.val;
+  if (!root.left && !root.right) return remaining === 0; // leaf
+  return hasPathSum(root.left, remaining) || hasPathSum(root.right, remaining);
+}`,
+    },
+  },
 
   // ======================= GRAPHS =======================
   {
@@ -1209,6 +2401,59 @@ const RAW_PROBLEMS = [
     else merged.push([start, end]);
   }
   return merged;
+}`,
+    },
+  },
+  {
+    id: 53,
+    title: 'Meeting Rooms',
+    difficulty: 'Easy',
+    topic: 'Intervals',
+    tags: ['Array', 'Sorting', 'Intern Classic'],
+    description:
+      'You are given a list of meetings, where `intervals[i] = [start, end]`. Return `true` if one person could attend **all** of them, meaning no two meetings overlap.\n\nA meeting that ends at time 10 and another that starts at time 10 do **not** overlap: you can walk straight from one into the next.',
+    examples: [
+      {
+        input: 'intervals = [[9,10],[13,15],[10,12]]',
+        output: 'true',
+        explanation: 'In order of start time: 9–10, 10–12, 13–15. Each meeting ends before or exactly when the next one starts.',
+      },
+      { input: 'intervals = [[1,5],[4,8]]', output: 'false', explanation: 'The first meeting is still going at time 4.' },
+      { input: 'intervals = []', output: 'true' },
+    ],
+    constraints: ['0 <= intervals.length <= 10^4', 'intervals[i].length == 2', '0 <= start < end <= 10^6'],
+    hints: [
+      'Comparing every pair of meetings works but costs O(n²). What order would make overlaps easy to spot?',
+      'Once the meetings are sorted by start time, an overlap can only happen between two meetings that are **next to each other** in the list.',
+      'Compare each meeting\'s start with the end of the meeting just before it. Remember that touching (start equal to the previous end) is fine.',
+    ],
+    functionName: 'canAttendAll',
+    params: [{ name: 'intervals', type: 'number[][]' }],
+    returns: 'boolean',
+    tests: [
+      { args: [[[9, 10], [13, 15], [10, 12]]], expected: true },
+      { args: [[[1, 5], [4, 8]]], expected: false },
+      { args: [[]], expected: true },
+      { args: [[[3, 4]]], expected: true },
+      { args: [[[1, 2], [1, 2]]], expected: false },
+      { args: [[[0, 1], [1, 2], [2, 3]]], expected: true },
+      { args: [[[1, 10], [2, 3]]], expected: false },
+      { args: [[[5, 8], [1, 3], [2, 4]]], expected: false },
+      { args: [[[7, 9], [0, 2], [3, 6]]], expected: true },
+    ],
+    solution: {
+      approach:
+        'Sort the meetings by start time. After sorting, if any two meetings overlap then some neighbouring pair does, so a single pass comparing each start with the previous end is enough. A start strictly before the previous end is a clash; equal times are allowed. The sort dominates the cost.',
+      time: 'O(n log n)',
+      space: 'O(n) for the sorted copy',
+      timeRank: 3,
+      code: `function canAttendAll(intervals) {
+  const sorted = [...intervals].sort((a, b) => a[0] - b[0]);
+  for (let i = 1; i < sorted.length; i++) {
+    // starts before the previous meeting has ended
+    if (sorted[i][0] < sorted[i - 1][1]) return false;
+  }
+  return true;
 }`,
     },
   },
@@ -1432,6 +2677,61 @@ const RAW_PROBLEMS = [
 }`,
     },
   },
+  {
+    id: 54,
+    title: 'Unique Paths',
+    difficulty: 'Medium',
+    topic: 'Dynamic Programming',
+    tags: ['Math', 'Dynamic Programming', 'Combinatorics'],
+    description:
+      'A robot stands in the **top-left** cell of a grid with `m` rows and `n` columns, and wants to reach the **bottom-right** cell. On each move it can go one cell **right** or one cell **down**, never left or up.\n\nReturn the number of different routes the robot can take.',
+    examples: [
+      { input: 'm = 3, n = 7', output: '28' },
+      {
+        input: 'm = 3, n = 2',
+        output: '3',
+        explanation: 'The robot needs 2 moves down and 1 move right, in any order: right-down-down, down-right-down or down-down-right.',
+      },
+      { input: 'm = 1, n = 1', output: '1', explanation: 'The robot already stands on the goal, and staying put counts as one route.' },
+    ],
+    constraints: ['1 <= m, n <= 20'],
+    hints: [
+      'Think about the last move into any cell: the robot arrived either from the cell above or from the cell on the left.',
+      'So the routes into a cell are the routes into the cell above plus the routes into the cell to its left. How many routes reach each cell of the first row, or of the first column?',
+      'You don\'t need the whole grid. One array as wide as a row is enough if you update it from left to right, once per row.',
+    ],
+    functionName: 'uniquePaths',
+    params: [{ name: 'm', type: 'number' }, { name: 'n', type: 'number' }],
+    returns: 'number',
+    tests: [
+      { args: [3, 7], expected: 28 },
+      { args: [3, 2], expected: 3 },
+      { args: [1, 1], expected: 1 },
+      { args: [1, 5], expected: 1 },
+      { args: [4, 1], expected: 1 },
+      { args: [2, 2], expected: 2 },
+      { args: [3, 3], expected: 6 },
+      { args: [7, 3], expected: 28 },
+      { args: [10, 10], expected: 48620 },
+      { args: [20, 20], expected: 35345263800 },
+    ],
+    solution: {
+      approach:
+        'Every cell in the first row and first column can be reached in exactly one way. Any other cell is reached from above or from the left, so its count is the sum of those two. Keep a single array `row`, where `row[c]` holds the count for column `c` of the current row. Updating `row[c] += row[c - 1]` from left to right adds "from the left" (just updated) to "from above" (the old value).\n\n**Follow-up:** every route is an arrangement of `m - 1` moves down and `n - 1` moves right, so the answer is the binomial coefficient C(m + n - 2, m - 1), which can be computed in O(min(m, n)) time.',
+      time: 'O(m · n)',
+      space: 'O(n)',
+      timeRank: 4,
+      code: `function uniquePaths(m, n) {
+  const row = new Array(n).fill(1); // routes into each cell of the current row
+  for (let r = 1; r < m; r++) {
+    for (let c = 1; c < n; c++) {
+      row[c] += row[c - 1]; // from above (old value) + from the left
+    }
+  }
+  return row[n - 1];
+}`,
+    },
+  },
 
   // ======================= BIT MANIPULATION =======================
   {
@@ -1497,12 +2797,16 @@ const TREE_DEF = `/**
  */
 `;
 
+// Internal test-only types and the type the user should see for them.
+const SHOWN_TYPE = { ListNodeCycle: 'ListNode' };
+const shownType = (type) => SHOWN_TYPE[type] ?? type;
+
 function buildStarterCode(p) {
-  const types = [...p.params.map((x) => x.type), p.returns];
+  const types = [...p.params.map((x) => x.type), p.returns].map(shownType);
   const header = types.includes('ListNode') ? LIST_DEF : types.includes('TreeNode') ? TREE_DEF : '';
   const doc = [
     '/**',
-    ...p.params.map((x) => ` * @param {${x.type}} ${x.name}`),
+    ...p.params.map((x) => ` * @param {${shownType(x.type)}} ${x.name}`),
     ` * @return {${p.returns}}`,
     ' */',
   ].join('\n');
