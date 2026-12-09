@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ProgressContext } from './progress';
+import { CloudContext } from './cloud';
+import { useCloudSync } from '../hooks/useCloudSync';
 import { clearState, emptyState, loadState, saveState } from '../lib/storage';
 import { addDays, dateKey } from '../lib/dates';
 import { REVIEW_INTERVALS } from '../lib/stats';
@@ -9,8 +11,13 @@ const MAX_EVENTS = 200;
 const pushEvent = (s, event) => [event, ...(s.events ?? [])].slice(0, MAX_EVENTS);
 
 export function ProgressProvider({ children }) {
-  const [state, setState] = useState(loadState);
+  const [state, setStateRaw] = useState(loadState);
   const latest = useRef(state);
+  const cloud = useCloudSync(state, setStateRaw);
+  const signedIn = useRef(false);
+  useEffect(() => {
+    signedIn.current = Boolean(cloud.user);
+  }, [cloud.user]);
 
   // Persist (debounced) and flush on page hide so nothing typed is lost.
   useEffect(() => {
@@ -26,6 +33,14 @@ export function ProgressProvider({ children }) {
   }, []);
 
   const actions = useMemo(() => {
+    // Every change made through an action stamps updatedAt, which the cloud merge uses to
+    // pick the newer copy. No-op updates (returning the same object) are left alone.
+    const setState = (update) =>
+      setStateRaw((s) => {
+        const next = update(s);
+        return next === s ? s : { ...next, updatedAt: Date.now() };
+      });
+
     const patchProblem = (id, fn) =>
       setState((s) => {
         const prev = s.problems[id] ?? {};
@@ -33,8 +48,10 @@ export function ProgressProvider({ children }) {
       });
 
     return {
-      setCode: (id, code) => patchProblem(id, () => ({ code })),
-      setNotes: (id, notes) => patchProblem(id, () => ({ notes })),
+      // editedAt marks when the code or notes last changed, so the cloud merge keeps the
+      // most recent edit even if the other device made newer, unrelated progress.
+      setCode: (id, code) => patchProblem(id, () => ({ code, editedAt: Date.now() })),
+      setNotes: (id, notes) => patchProblem(id, () => ({ notes, editedAt: Date.now() })),
       revealHint: (id, max = Infinity) =>
         setState((s) => {
           const prev = s.problems[id] ?? {};
@@ -61,7 +78,7 @@ export function ProgressProvider({ children }) {
       viewSolution: (id) => patchProblem(id, () => ({ solutionViewed: true })),
       addTime: (id, seconds) => patchProblem(id, (p) => ({ timeSpent: (p.timeSpent ?? 0) + seconds })),
       openProblem: (id) => setState((s) => (s.lastProblemId === id ? s : { ...s, lastProblemId: id })),
-      resetProblemCode: (id) => patchProblem(id, () => ({ code: undefined })),
+      resetProblemCode: (id) => patchProblem(id, () => ({ code: undefined, editedAt: Date.now() })),
 
       recordSubmission: (id, result, code) =>
         setState((s) => {
@@ -119,13 +136,20 @@ export function ProgressProvider({ children }) {
 
       updateSettings: (patch) => setState((s) => ({ ...s, settings: { ...s.settings, ...patch } })),
 
+      // Signed in, resetAt makes the reset win over older copies in the cloud and on other
+      // devices (the cloud copy is erased too). Signed out, only this browser is reset, so a
+      // later sign-in still brings back what's in the cloud.
       resetAll: () => {
         clearState();
-        setState((s) => ({ ...emptyState(), settings: s.settings }));
+        setState((s) => ({ ...emptyState(), settings: s.settings, resetAt: signedIn.current ? Date.now() : 0 }));
       },
     };
   }, []);
 
   const value = useMemo(() => ({ state, ...actions }), [state, actions]);
-  return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>;
+  return (
+    <ProgressContext.Provider value={value}>
+      <CloudContext.Provider value={cloud}>{children}</CloudContext.Provider>
+    </ProgressContext.Provider>
+  );
 }
