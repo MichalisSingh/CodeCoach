@@ -71,6 +71,17 @@ function mergeProblem(a, b, aIsNewer) {
   else if (a.solvedAt != null) firstSolver = a;
   else if (b.solvedAt != null) firstSolver = b;
 
+  // Code and notes follow the most recent edit to them. A side without editedAt (saved
+  // before it existed) counts as older; when neither side has one, the newer state wins.
+  const editor =
+    a.editedAt == null && b.editedAt == null
+      ? newer
+      : num(a.editedAt) === num(b.editedAt)
+        ? newer
+        : num(a.editedAt) > num(b.editedAt)
+          ? a
+          : b;
+
   const hasSubs = Array.isArray(a.submissions) || Array.isArray(b.submissions);
   const submissions = hasSubs
     ? newestFirst(unionBy(a.submissions, b.submissions, (s) => s?.ts), MAX_SUBMISSIONS)
@@ -95,8 +106,9 @@ function mergeProblem(a, b, aIsNewer) {
     review: pickReview(a.review, b.review, aIsNewer ? 'a' : 'b'),
     solutionViewed: a.solutionViewed || b.solutionViewed ? true : newer.solutionViewed,
     // Free-form, last-writer-wins fields.
-    code: newer.code,
-    notes: newer.notes,
+    code: editor.code,
+    notes: editor.notes,
+    editedAt: maxOpt(a.editedAt, b.editedAt),
     mascotMuted: newer.mascotMuted,
     notNow: newer.notNow,
   });

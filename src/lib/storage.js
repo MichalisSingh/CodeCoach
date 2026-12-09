@@ -7,7 +7,7 @@ export const DEFAULT_SETTINGS = { theme: 'dark', fontSize: 14, mascotMode: 'chat
 
 export const emptyState = () => ({
   version: 2,
-  problems: {}, // id -> { code, notes, hintsRevealed, hintTimes, status, submissions, solvedAt, solvedWithHints, timeSpent, review, solutionViewed, mascotMuted, notNow }
+  problems: {}, // id -> { code, notes, hintsRevealed, hintTimes, status, submissions, solvedAt, solvedWithHints, timeSpent, review, solutionViewed, mascotMuted, notNow, editedAt }
   activity: {}, // 'YYYY-MM-DD' -> number of submissions that day
   events: [], // newest first: { type: 'solve' | 'review' | 'hint', problemId, ts, hints? }
   visualizersOpened: [],

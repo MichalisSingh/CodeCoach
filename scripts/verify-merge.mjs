@@ -98,6 +98,38 @@ check(m.updatedAt === 3000, 'updatedAt is the max of both sides');
 const older = mergeStates(laptop, { ...phone, updatedAt: 1000 });
 check(older.problems['two-sum'].code === 'laptop code' && older.problems['two-sum'].notes === 'laptop notes', 'newer side wins whichever argument it is');
 
+// Per-problem editedAt: the device with the newer state can still hold the older code.
+// The desktop edited two-sum last, but the tablet later solved something else.
+const desktop = base({
+  updatedAt: 1000,
+  problems: { 'two-sum': { status: 'attempted', code: 'desktop code (latest edit)', notes: 'desktop notes', editedAt: 1000 } },
+});
+const tablet = base({
+  updatedAt: 3000,
+  problems: {
+    'two-sum': { status: 'attempted', code: 'tablet code (stale)', notes: 'tablet notes', editedAt: 400 },
+    'valid-parentheses': { status: 'solved', solvedAt: 3000 },
+  },
+});
+const e = mergeStates(desktop, tablet);
+check(e.updatedAt === 3000, 'editedAt: state-level updatedAt still comes from the newer state');
+check(e.problems['two-sum'].code === 'desktop code (latest edit)', 'editedAt: code comes from the newer edit, not the newer state');
+check(e.problems['two-sum'].notes === 'desktop notes', 'editedAt: notes come from the newer edit, not the newer state');
+check(e.problems['two-sum'].editedAt === 1000, 'editedAt: merged editedAt is the newest edit');
+check(e.problems['valid-parentheses']?.status === 'solved', 'editedAt: other progress from the newer state is kept');
+check(deepEqual(mergeStates(tablet, desktop), e), 'editedAt: same result in either order');
+check(deepEqual(mergeStates(e, tablet), e) && deepEqual(mergeStates(e, desktop), e), 'editedAt: merging again changes nothing');
+
+// "Reset code" is an edit too: a newer reset beats older code, even from the newer state.
+const resetCode = base({ updatedAt: 1000, problems: { 'two-sum': { status: 'attempted', notes: 'kept notes', editedAt: 900 } } });
+const staleCode = base({ updatedAt: 2000, problems: { 'two-sum': { status: 'attempted', code: 'old code', notes: 'kept notes', editedAt: 100 } } });
+check(mergeStates(resetCode, staleCode).problems['two-sum'].code === undefined, 'editedAt: a newer code reset is not undone by older code');
+
+// Data saved before editedAt existed counts as older than a timestamped edit.
+const legacy = base({ updatedAt: 5000, problems: { 'two-sum': { code: 'legacy code' } } });
+const stamped = base({ updatedAt: 1000, problems: { 'two-sum': { code: 'stamped code', editedAt: 1000 } } });
+check(mergeStates(legacy, stamped).problems['two-sum'].code === 'stamped code', 'editedAt: a timestamped edit beats one without editedAt');
+
 // Order doesn't matter, and merging the same data twice changes nothing.
 check(deepEqual(mergeStates(phone, laptop), m), 'merge is the same in either order');
 check(deepEqual(mergeStates(m, phone), m), 'merging the phone in again changes nothing');

@@ -48,8 +48,10 @@ export function ProgressProvider({ children }) {
       });
 
     return {
-      setCode: (id, code) => patchProblem(id, () => ({ code })),
-      setNotes: (id, notes) => patchProblem(id, () => ({ notes })),
+      // editedAt marks when the code or notes last changed, so the cloud merge keeps the
+      // most recent edit even if the other device made newer, unrelated progress.
+      setCode: (id, code) => patchProblem(id, () => ({ code, editedAt: Date.now() })),
+      setNotes: (id, notes) => patchProblem(id, () => ({ notes, editedAt: Date.now() })),
       revealHint: (id, max = Infinity) =>
         setState((s) => {
           const prev = s.problems[id] ?? {};
@@ -76,7 +78,7 @@ export function ProgressProvider({ children }) {
       viewSolution: (id) => patchProblem(id, () => ({ solutionViewed: true })),
       addTime: (id, seconds) => patchProblem(id, (p) => ({ timeSpent: (p.timeSpent ?? 0) + seconds })),
       openProblem: (id) => setState((s) => (s.lastProblemId === id ? s : { ...s, lastProblemId: id })),
-      resetProblemCode: (id) => patchProblem(id, () => ({ code: undefined })),
+      resetProblemCode: (id) => patchProblem(id, () => ({ code: undefined, editedAt: Date.now() })),
 
       recordSubmission: (id, result, code) =>
         setState((s) => {
