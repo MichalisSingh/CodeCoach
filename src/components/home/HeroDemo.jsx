@@ -78,19 +78,19 @@ export function HeroDemo() {
 
   return (
     <div className="w-full">
-      <div className="overflow-hidden rounded-2xl border border-line bg-panel shadow-[0_8px_24px_rgba(0,0,0,0.06)] dark:shadow-none">
-        <div className="flex h-11 items-center gap-2 border-b border-line px-4">
+      <div className="overflow-hidden rounded-2xl border border-line bg-panel shadow-[0_24px_48px_-24px_rgba(0,0,0,0.18)] transition-shadow has-[textarea:focus-visible]:ring-2 has-[textarea:focus-visible]:ring-accent-ink dark:shadow-none">
+        <div className="flex h-14 items-center gap-2 border-b border-line pl-4 pr-2">
           <span className="size-2.5 rounded-full bg-line" />
           <span className="size-2.5 rounded-full bg-line" />
           <span className="size-2.5 rounded-full bg-line" />
           <span className="ml-2 font-mono text-xs text-muted">sumArray.js</span>
-          <span className="text-xs text-faint">· try editing me</span>
+          <span className="hidden whitespace-nowrap text-xs text-muted sm:inline">· try editing me</span>
           <button
             onClick={() => run()}
             disabled={running || typing}
-            className="ml-auto inline-flex h-7 items-center gap-1.5 rounded-md border border-line bg-inset px-2.5 text-xs font-medium text-fg transition-[background-color,transform] hover:bg-line active:scale-[0.97] disabled:opacity-50"
+            className="ml-auto inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-line bg-inset px-3 text-sm font-medium text-fg transition-[background-color,transform] duration-150 hover:bg-line active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink disabled:opacity-50 motion-reduce:transform-none"
           >
-            {running ? <LoaderCircle size={12} className="animate-spin" /> : <Play size={12} />} Run
+            {running ? <LoaderCircle size={14} className="animate-spin" aria-hidden="true" /> : <Play size={14} aria-hidden="true" />} Run tests
           </button>
         </div>
         <div className="relative">
@@ -102,19 +102,19 @@ export function HeroDemo() {
             }}
             spellCheck={false}
             aria-label="Demo code editor"
-            className="block h-40 w-full resize-none bg-transparent p-4 font-mono text-sm leading-relaxed text-fg outline-none"
+            className="block h-44 w-full resize-none bg-transparent p-4 font-mono text-sm leading-relaxed text-fg outline-none"
           />
           {typing && <span className="cc-caret pointer-events-none absolute right-4 top-4" aria-hidden="true" />}
         </div>
         {/* The moment: the test runner's verdict, one line per case. */}
         <div className="min-h-40 border-t border-line bg-inset/50 px-4 py-4 font-mono text-sm" aria-live="polite">
           {!result ? (
-            <p className="text-muted">{typing ? 'Writing a solution…' : running ? 'Running 3 tests…' : 'Press Run'}</p>
+            <p className="text-muted">{typing ? 'Writing a solution…' : running ? 'Running 3 tests…' : 'Press Run tests'}</p>
           ) : (
             <>
               <p className="flex items-baseline gap-3">
-                <span className={passed ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}>{result.status}</span>
-                <span className="text-xs text-faint">
+                <span className={`font-medium ${passed ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}`}>{result.status}</span>
+                <span className="text-xs text-muted">
                   {result.passed}/{result.total} passed
                 </span>
               </p>
@@ -123,8 +123,8 @@ export function HeroDemo() {
                   const ok = result.cases?.[i]?.pass;
                   return (
                     <li key={i} className="flex items-center gap-2 text-muted">
-                      {ok ? <CircleCheck size={14} className="shrink-0 text-emerald-500" /> : <CircleX size={14} className="shrink-0 text-rose-500" />}
-                      sumArray({JSON.stringify(t.args[0])}) <span className="text-faint">→</span> <span className="text-fg">{t.expected}</span>
+                      {ok ? <CircleCheck size={14} aria-label="passed" className="shrink-0 text-emerald-600 dark:text-emerald-400" /> : <CircleX size={14} aria-label="failed" className="shrink-0 text-rose-600 dark:text-rose-400" />}
+                      sumArray({JSON.stringify(t.args[0])}) <span className="text-muted" aria-hidden="true">→</span> <span className="text-fg">{t.expected}</span>
                     </li>
                   );
                 })}

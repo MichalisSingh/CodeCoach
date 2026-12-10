@@ -167,6 +167,10 @@ kbd {
 @keyframes cc-enter-up { from { opacity: 0; transform: translateY(24px) scale(0.6); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @keyframes cc-hop { 0%, 100% { transform: translateY(0) scale(1, 1); } 35% { transform: translateY(-14px) scale(0.95, 1.06); } 75% { transform: translateY(0) scale(1.08, 0.92); } }
 
+/* Home hero entrance: each part rises once on load, staggered by --enter-delay. */
+.cc-enter { animation: cc-rise 600ms var(--ease-out) both; animation-delay: var(--enter-delay, 0ms); }
+@keyframes cc-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
 /* Typing caret for the landing page demo */
 .cc-caret { display: inline-block; width: 0.55ch; height: 1.1em; vertical-align: -0.15em; background: var(--cc-accent); animation: cc-caret 1s steps(1) infinite; }
 @keyframes cc-caret { 50% { opacity: 0; } }
@@ -182,7 +186,8 @@ kbd {
   }
   /* Looping decoration stops entirely instead of flickering */
   .cc-mascot *,
-  .cc-caret {
+  .cc-caret,
+  .cc-enter {
     animation: none !important;
   }
 }
