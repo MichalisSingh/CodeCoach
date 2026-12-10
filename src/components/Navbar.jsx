@@ -20,6 +20,17 @@ export function Navbar({ route }) {
 
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-panel/80 backdrop-blur-xl">
+      {/* Moves focus to <main> without touching the hash, which the router owns. */}
+      <a
+        href="#main"
+        onClick={(e) => {
+          e.preventDefault();
+          document.getElementById('main')?.focus();
+        }}
+        className="sr-only rounded-lg bg-panel text-sm font-medium text-fg shadow-lg ring-2 ring-accent-ink focus:not-sr-only focus:fixed focus:left-3 focus:top-2 focus:z-50 focus:px-4 focus:py-2.5"
+      >
+        Skip to content
+      </a>
       <div className="flex h-14 items-center gap-2 px-3 sm:gap-4 sm:px-5">
         <a href="#/" className="group flex items-center gap-2.5 pr-2">
           <span className="grid size-7 place-items-center rounded-lg bg-brand text-white">

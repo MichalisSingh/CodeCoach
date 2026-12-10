@@ -75,7 +75,7 @@ function Shell() {
   return (
     <div className="flex h-dvh flex-col">
       <Navbar route={route} />
-      <main className={`min-h-0 flex-1 ${fullHeight ? 'overflow-hidden' : 'overflow-y-auto'}`}>
+      <main id="main" tabIndex={-1} className={`min-h-0 flex-1 outline-none ${fullHeight ? 'overflow-hidden' : 'overflow-y-auto'}`}>
         <ErrorBoundary key={route.name + (route.slug ?? route.id ?? '')}>
           <Suspense fallback={<PageLoader />}>{page}</Suspense>
         </ErrorBoundary>
