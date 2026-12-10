@@ -201,7 +201,7 @@ export function BstVisualizer() {
             onChange={(e) => setDraft(e.target.value.replace(/[^\d-]/g, ''))}
             onKeyDown={(e) => e.key === 'Enter' && !busy && insert()}
             placeholder="value"
-            className="h-9 w-24 rounded-lg border border-line bg-inset px-3 font-mono text-sm outline-none focus:border-violet-500"
+            className="h-9 w-24 rounded-lg border border-line bg-inset px-3 font-mono text-sm outline-none focus:border-accent"
             aria-label="Value"
           />
           <Button variant="primary" onClick={insert} disabled={busy}>
@@ -278,7 +278,7 @@ export function BstVisualizer() {
           <div className="flex flex-wrap items-center gap-1.5 font-mono text-sm">
             <span className="mr-1 font-sans text-xs text-muted">Output:</span>
             {visitedOrder.map((v, i) => (
-              <span key={i} className="rounded-md bg-violet-500/15 px-2 py-0.5 text-fg animate-pop">
+              <span key={i} className="rounded-md bg-accent/15 px-2 py-0.5 text-fg animate-pop">
                 {v}
               </span>
             ))}
@@ -332,7 +332,7 @@ export function BstVisualizer() {
         </Card>
         <Card className="p-5">
           <h3 className="flex items-center gap-2 text-sm font-semibold">
-            <Waypoints size={15} className="text-violet-500" /> Traversals
+            <Waypoints size={15} className="text-accent-ink" /> Traversals
           </h3>
           <div className="mt-3 space-y-2">
             {TRAVERSALS.map((t) => (
@@ -340,14 +340,14 @@ export function BstVisualizer() {
                 key={t.id}
                 onClick={() => traverse(t.id)}
                 disabled={busy}
-                className="w-full rounded-lg border border-line p-3 text-left transition-colors hover:border-violet-500/50 hover:bg-inset disabled:opacity-50"
+                className="w-full rounded-lg border border-line p-3 text-left transition-colors hover:border-faint/50 hover:bg-inset disabled:opacity-50"
               >
                 <p className="text-sm font-semibold">{t.label}</p>
                 <p className="mt-0.5 text-xs text-muted">{t.note}</p>
               </button>
             ))}
           </div>
-          <a href="#/problems?topic=Trees" className="mt-4 inline-block text-sm font-medium text-violet-500 hover:underline">
+          <a href="#/problems?topic=Trees" className="mt-4 inline-block text-sm font-medium text-accent-ink hover:underline">
             Practise tree problems →
           </a>
         </Card>

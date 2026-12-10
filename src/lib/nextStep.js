@@ -29,7 +29,7 @@ export function upNext(state, stats) {
     return {
       kind: 'review',
       title: `${stats.dueReviews.length} review${stats.dueReviews.length === 1 ? '' : 's'} due`,
-      body: `${names}${stats.dueReviews.length > 2 ? '…' : ''}. Re-solve from memory to lock the pattern in.`,
+      body: `${names}${stats.dueReviews.length > 2 ? ` and ${stats.dueReviews.length - 2} more` : ''}. Re-solve from memory to lock the pattern in.`,
       problem: stats.dueReviews[0].problem,
       cta: 'Start review',
     };
@@ -58,7 +58,7 @@ export function upNext(state, stats) {
   }
   return {
     kind: 'done',
-    title: 'Everything solved!',
+    title: 'Every problem solved',
     body: 'Keep it fresh: re-solve a random problem from memory.',
     problem: randomProblem(state),
     cta: 'Random review',

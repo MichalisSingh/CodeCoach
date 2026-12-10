@@ -64,7 +64,7 @@ export function StackQueueVisualizer() {
             onChange={(e) => setDraft(e.target.value.replace(/[^\d-]/g, ''))}
             onKeyDown={(e) => e.key === 'Enter' && push()}
             placeholder="value"
-            className="h-9 w-24 rounded-lg border border-line bg-inset px-3 font-mono text-sm outline-none focus:border-violet-500"
+            className="h-9 w-24 rounded-lg border border-line bg-inset px-3 font-mono text-sm outline-none focus:border-accent"
             aria-label="Value to add"
           />
           <Button variant="primary" onClick={push}>
@@ -84,7 +84,7 @@ export function StackQueueVisualizer() {
         <div className="grid min-h-80 place-items-center rounded-xl bg-inset/50 p-6">
           {isStack ? (
             <div className="flex flex-col items-center">
-              <ArrowDown size={18} className="mb-1 text-violet-500" />
+              <ArrowDown size={18} className="mb-1 text-accent-ink" />
               <span className="mb-2 text-xs text-muted">push / pop happen here</span>
               <div className="flex w-40 flex-col-reverse gap-1.5 rounded-b-xl border-x-2 border-b-2 border-faint/50 p-2" style={{ minHeight: `${CAPACITY * 2.4}rem` }}>
                 {items.map((it, i) => (
@@ -140,7 +140,7 @@ export function StackQueueVisualizer() {
               linked list to keep dequeue O(1).
             </p>
           )}
-          <a href={`#/problems?topic=${isStack ? 'Stack' : 'Trees'}`} className="mt-4 inline-block text-sm font-medium text-violet-500 hover:underline">
+          <a href={`#/problems?topic=${isStack ? 'Stack' : 'Trees'}`} className="mt-4 inline-block text-sm font-medium text-accent-ink hover:underline">
             Practise {isStack ? 'stack' : 'BFS / queue'} problems →
           </a>
         </Card>
@@ -169,8 +169,8 @@ function Cell({ item, flash, label, wide = false }) {
     <div className="relative animate-pop">
       <div
         key={peeked ? `peek-${flash.n}` : 'cell'}
-        className={`grid place-items-center rounded-lg font-mono text-sm font-semibold text-white shadow-md transition-all ${wide ? 'h-9 w-full' : 'size-12'} ${
-          peeked ? 'animate-pop bg-amber-600 ring-2 ring-amber-400' : 'bg-gradient-to-br from-violet-500 to-fuchsia-500'
+        className={`grid place-items-center rounded-lg font-mono text-sm font-medium transition-colors ${wide ? 'h-9 w-full' : 'size-12'} ${
+          peeked ? 'animate-pop bg-amber-600 text-white ring-2 ring-amber-400' : 'bg-inset text-fg ring-1 ring-inset ring-line'
         }`}
       >
         {item.value}

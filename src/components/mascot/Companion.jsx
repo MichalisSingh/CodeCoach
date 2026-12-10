@@ -353,7 +353,7 @@ export function Companion({ coach }) {
           onPointerUp={release}
           onLostPointerCapture={release}
           onClick={(e) => e.detail === 0 && coach.openMenu() /* keyboard activation */}
-          className={`group relative block size-full touch-none select-none rounded-2xl text-violet-500 outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas ${
+          className={`group relative block size-full touch-none select-none rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas ${
             phase === 'drag' ? 'cursor-grabbing' : 'cursor-grab'
           }`}
           aria-label={label}

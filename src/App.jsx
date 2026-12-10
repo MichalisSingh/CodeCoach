@@ -17,7 +17,7 @@ const VisualizerPage = lazy(() => import('./components/visualizer/VisualizerPage
 
 const PageLoader = () => (
   <div className="grid h-full min-h-64 place-items-center text-muted">
-    <LoaderCircle className="animate-spin text-violet-500" />
+    <LoaderCircle className="animate-spin text-faint" />
   </div>
 );
 
@@ -47,7 +47,7 @@ function Shell() {
       <Workspace key={problem.id} problem={problem} />
     ) : (
       <EmptyState icon={SearchX} title="Problem not found">
-        <a href="#/problems" className="text-violet-500 hover:underline">
+        <a href="#/problems" className="text-accent-ink hover:underline">
           Back to the problem list
         </a>
       </EmptyState>

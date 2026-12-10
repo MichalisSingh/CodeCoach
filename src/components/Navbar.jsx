@@ -22,11 +22,11 @@ export function Navbar({ route }) {
     <header className="sticky top-0 z-30 border-b border-line bg-panel/80 backdrop-blur-xl">
       <div className="flex h-14 items-center gap-2 px-3 sm:gap-4 sm:px-5">
         <a href="#/" className="group flex items-center gap-2.5 pr-2">
-          <span className="grid size-8 place-items-center rounded-lg bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white shadow-md shadow-violet-500/30 transition-transform group-hover:scale-105">
-            <CodeXml size={18} strokeWidth={2.5} />
+          <span className="grid size-7 place-items-center rounded-lg bg-brand text-white">
+            <CodeXml size={16} strokeWidth={2.25} />
           </span>
-          <span className="hidden text-[15px] font-bold tracking-tight sm:block">
-            Code<span className="bg-gradient-to-r from-violet-500 to-fuchsia-500 bg-clip-text text-transparent">Coach</span>
+          <span className="hidden text-base font-medium sm:block">
+            CodeCoach
           </span>
         </a>
 
@@ -42,7 +42,7 @@ export function Navbar({ route }) {
                   active ? 'bg-inset text-fg' : 'text-muted hover:text-fg'
                 }`}
               >
-                <Icon size={16} className={active ? 'text-violet-500' : ''} />
+                <Icon size={16} strokeWidth={1.75} className={active ? 'text-fg' : 'text-faint'} />
                 <span className="hidden sm:inline">{label}</span>
               </a>
             );
@@ -52,11 +52,11 @@ export function Navbar({ route }) {
         <div className="ml-auto flex items-center gap-1.5">
           <div
             title={streak.activeToday ? 'You practised today — streak secured!' : 'Submit a solution today to keep your streak'}
-            className={`flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold ${
-              streak.current > 0 ? 'bg-orange-500/10 text-orange-500' : 'text-faint'
+            className={`flex h-8 items-center gap-1.5 rounded-lg px-2.5 font-mono text-sm tabular-nums ${
+              streak.current > 0 ? 'text-fg' : 'text-faint'
             }`}
           >
-            <Flame size={16} className={streak.activeToday ? 'fill-orange-500' : ''} />
+            <Flame size={16} strokeWidth={1.75} className={streak.activeToday ? 'fill-accent text-accent' : streak.current > 0 ? 'text-accent-ink' : ''} />
             {streak.current}
           </div>
           <button
@@ -94,7 +94,7 @@ function sizeName(px) {
   return 'Extra large';
 }
 
-const FOCUS_RING = 'outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 focus-visible:ring-offset-panel';
+const FOCUS_RING = 'outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-panel';
 
 const MASCOT_MODES = [
   ['chatty', 'Chatty', 'Speech bubbles with tips and cheers.'],
@@ -107,10 +107,10 @@ function SettingsSection({ icon: Icon, title, help, action, children }) {
   return (
     <section aria-labelledby={id} className="border-t border-line px-4 py-4 first:border-t-0">
       <div className="flex min-h-7 items-center gap-2.5">
-        <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-violet-500/10 text-violet-600 dark:text-violet-400" aria-hidden="true">
-          <Icon size={15} />
+        <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-inset text-muted" aria-hidden="true">
+          <Icon size={15} strokeWidth={1.75} />
         </span>
-        <h3 id={id} className="text-sm font-semibold text-fg">
+        <h3 id={id} className="text-sm font-medium text-fg">
           {title}
         </h3>
         {action && <div className="ml-auto">{action}</div>}
@@ -143,7 +143,7 @@ function FontSizeSetting({ fontSize, onChange }) {
             type="button"
             onClick={reset}
             aria-label={`Reset text size to ${defaultName}`}
-            className={`flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium text-violet-600 hover:bg-violet-500/10 dark:text-violet-400 ${FOCUS_RING}`}
+            className={`flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium text-accent-ink hover:bg-inset ${FOCUS_RING}`}
           >
             <RotateCcw size={12} aria-hidden="true" /> Reset
           </button>
@@ -162,14 +162,14 @@ function FontSizeSetting({ fontSize, onChange }) {
               aria-pressed={active}
               className={`flex h-16 flex-col items-center justify-center gap-1 rounded-lg border px-1 transition-colors ${FOCUS_RING} ${
                 active
-                  ? 'border-violet-500 bg-violet-500/10 text-fg'
-                  : 'border-line bg-inset text-muted hover:border-violet-500/40 hover:text-fg'
+                  ? 'border-accent bg-accent/10 text-fg'
+                  : 'border-line bg-inset text-muted hover:border-faint/50 hover:text-fg'
               }`}
             >
               <span aria-hidden="true" className="font-semibold leading-none" style={{ fontSize: size }}>
                 Aa
               </span>
-              <span className="text-[11px] font-medium leading-tight">
+              <span className="text-xs font-medium leading-tight">
                 {label}
                 <span className="sr-only">, {size} pixels</span>
               </span>
@@ -199,7 +199,7 @@ function FontSizeSetting({ fontSize, onChange }) {
           value={fontSize}
           onChange={(e) => onChange(Number(e.target.value))}
           aria-valuetext={`${sizeName(fontSize)}, ${fontSize} pixels`}
-          className={`h-1.5 flex-1 cursor-pointer rounded-full accent-violet-600 ${FOCUS_RING}`}
+          className={`h-1.5 flex-1 cursor-pointer rounded-full accent-accent ${FOCUS_RING}`}
         />
         <span aria-hidden="true" className="text-lg font-semibold leading-none text-faint">
           A
@@ -207,7 +207,7 @@ function FontSizeSetting({ fontSize, onChange }) {
       </div>
 
       <div aria-hidden="true" className="mt-4 rounded-lg border border-line bg-inset">
-        <p className="border-b border-line px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-faint">Preview</p>
+        <p className="border-b border-line px-3 py-1 text-xs text-faint">Preview</p>
         <div className="flex h-14 items-center overflow-hidden whitespace-nowrap px-3 font-mono" style={{ fontSize }}>
           <span className="text-violet-600 dark:text-violet-400">const</span>
           <span>&nbsp;sum = a + b;</span>
@@ -373,8 +373,8 @@ function SettingsMenu() {
         >
           <div className="flex items-center gap-2 border-b border-line px-4 py-3">
             <Settings size={15} className="text-faint" aria-hidden="true" />
-            <h2 className="text-sm font-semibold">Settings</h2>
-            <span className="ml-auto text-[11px] text-faint">Saved automatically</span>
+            <h2 className="text-sm font-medium">Settings</h2>
+            <span className="ml-auto text-xs text-faint">Saved automatically</span>
           </div>
 
           <div className="overflow-y-auto overscroll-contain">
@@ -410,7 +410,7 @@ function SettingsMenu() {
                 />
                 <span
                   aria-hidden="true"
-                  className="relative h-5 w-9 shrink-0 rounded-full bg-line transition-colors peer-checked:bg-violet-600 peer-focus-visible:ring-2 peer-focus-visible:ring-violet-500 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-panel after:absolute after:left-0.5 after:top-0.5 after:size-4 after:rounded-full after:bg-white after:shadow-sm after:transition-transform peer-checked:after:translate-x-4"
+                  className="relative h-5 w-9 shrink-0 rounded-full bg-line transition-colors peer-checked:bg-accent peer-focus-visible:ring-2 peer-focus-visible:ring-accent peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-panel after:absolute after:left-0.5 after:top-0.5 after:size-4 after:rounded-full after:bg-white after:shadow-sm after:transition-transform peer-checked:after:translate-x-4"
                 />
               </label>
             </SettingsSection>

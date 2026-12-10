@@ -74,18 +74,21 @@ export function HeroDemo() {
       ? 'All green. Now try breaking it: change += to -=.'
       : `${result.passed}/${result.total} passing. Check the red case and try again.`;
 
+  const mood = running ? 'thinking' : passed ? 'celebrate' : result ? 'concerned' : 'wave';
+
   return (
-    <div className="relative mx-auto w-full max-w-2xl">
-      <div className="overflow-hidden rounded-2xl border border-line bg-panel shadow-2xl shadow-violet-500/10">
-        <div className="flex items-center gap-2 border-b border-line px-4 py-2.5">
-          <span className="size-2.5 rounded-full bg-rose-400/70" />
-          <span className="size-2.5 rounded-full bg-amber-400/70" />
-          <span className="size-2.5 rounded-full bg-emerald-400/70" />
-          <span className="ml-2 text-xs font-medium text-muted">sumArray.js · try editing me</span>
+    <div className="w-full">
+      <div className="overflow-hidden rounded-2xl border border-line bg-panel shadow-[0_8px_24px_rgba(0,0,0,0.06)] dark:shadow-none">
+        <div className="flex h-11 items-center gap-2 border-b border-line px-4">
+          <span className="size-2.5 rounded-full bg-line" />
+          <span className="size-2.5 rounded-full bg-line" />
+          <span className="size-2.5 rounded-full bg-line" />
+          <span className="ml-2 font-mono text-xs text-muted">sumArray.js</span>
+          <span className="text-xs text-faint">· try editing me</span>
           <button
             onClick={() => run()}
             disabled={running || typing}
-            className="ml-auto inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-emerald-500 disabled:opacity-50"
+            className="ml-auto inline-flex h-7 items-center gap-1.5 rounded-md border border-line bg-inset px-2.5 text-xs font-medium text-fg transition-[background-color,transform] hover:bg-line active:scale-[0.97] disabled:opacity-50"
           >
             {running ? <LoaderCircle size={12} className="animate-spin" /> : <Play size={12} />} Run
           </button>
@@ -99,38 +102,44 @@ export function HeroDemo() {
             }}
             spellCheck={false}
             aria-label="Demo code editor"
-            className="block h-40 w-full resize-none bg-transparent p-4 font-mono text-[13px] leading-relaxed text-fg outline-none"
+            className="block h-40 w-full resize-none bg-transparent p-4 font-mono text-sm leading-relaxed text-fg outline-none"
           />
           {typing && <span className="cc-caret pointer-events-none absolute right-4 top-4" aria-hidden="true" />}
         </div>
-        <div className="border-t border-line bg-inset/50 px-4 py-3" aria-live="polite">
+        {/* The moment: the test runner's verdict, one line per case. */}
+        <div className="min-h-40 border-t border-line bg-inset/50 px-4 py-4 font-mono text-sm" aria-live="polite">
           {!result ? (
-            <p className="text-xs text-muted">{typing ? 'Writing a solution…' : running ? 'Running 3 tests…' : 'Press Run'}</p>
+            <p className="text-muted">{typing ? 'Writing a solution…' : running ? 'Running 3 tests…' : 'Press Run'}</p>
           ) : (
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-              <span className={`text-sm font-bold ${passed ? 'text-emerald-500' : 'text-rose-500'}`}>{result.status}</span>
-              {TESTS.map((t, i) => {
-                const ok = result.cases?.[i]?.pass;
-                return (
-                  <span key={i} className="flex items-center gap-1 font-mono text-xs text-muted">
-                    {ok ? <CircleCheck size={13} className="text-emerald-500" /> : <CircleX size={13} className="text-rose-500" />}
-                    sumArray({JSON.stringify(t.args[0])}) → {t.expected}
-                  </span>
-                );
-              })}
-            </div>
+            <>
+              <p className="flex items-baseline gap-3">
+                <span className={passed ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}>{result.status}</span>
+                <span className="text-xs text-faint">
+                  {result.passed}/{result.total} passed
+                </span>
+              </p>
+              <ul className="mt-3 space-y-1.5">
+                {TESTS.map((t, i) => {
+                  const ok = result.cases?.[i]?.pass;
+                  return (
+                    <li key={i} className="flex items-center gap-2 text-muted">
+                      {ok ? <CircleCheck size={14} className="shrink-0 text-emerald-500" /> : <CircleX size={14} className="shrink-0 text-rose-500" />}
+                      sumArray({JSON.stringify(t.args[0])}) <span className="text-faint">→</span> <span className="text-fg">{t.expected}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
           )}
         </div>
       </div>
 
-      {/* The mascot: beside the card on wide screens, below it otherwise — never over the results */}
-      <div className="mt-4 flex items-center gap-3 xl:pointer-events-none xl:absolute xl:bottom-0 xl:left-full xl:mt-0 xl:ml-5 xl:w-60 xl:flex-col xl:items-start">
-        <div key={bubble} className="order-2 rounded-2xl rounded-bl-sm border border-violet-500/25 bg-panel px-3 py-2 text-sm shadow-lg animate-pop xl:order-1">
-          <strong className="text-violet-600 dark:text-violet-300">{MASCOT_NAME}:</strong> {bubble}
-        </div>
-        <span className="order-1 shrink-0 text-violet-500 xl:order-2">
-          <MascotFigure mood={running ? 'thinking' : passed ? 'celebrate' : result ? 'concerned' : 'wave'} size={64} />
-        </span>
+      {/* Brackets under the card, never over the results */}
+      <div className="mt-4 flex items-end justify-end gap-3">
+        <p key={bubble} className="max-w-xs rounded-2xl rounded-br-sm border border-line bg-panel px-3.5 py-2 text-sm text-muted animate-fade-in">
+          <span className="font-medium text-fg">{MASCOT_NAME}</span> {bubble}
+        </p>
+        <MascotFigure mood={mood} size={56} className="shrink-0" />
       </div>
     </div>
   );

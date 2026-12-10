@@ -263,7 +263,7 @@ export function Workspace({ problem }) {
             <div className="min-w-0 flex-1">
               <p className="font-semibold text-emerald-500">{toast.title}</p>
               <p className="mt-0.5 text-sm text-muted">{toast.body}</p>
-              <a href={problemHref(next)} className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-violet-500 hover:underline">
+              <a href={problemHref(next)} className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-accent-ink hover:underline">
                 Next problem: {next.title} <ChevronRight size={14} />
               </a>
             </div>

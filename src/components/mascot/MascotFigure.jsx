@@ -1,10 +1,8 @@
-// The mascot: the CodeCoach logo come to life. The rounded violet→fuchsia square is its
+// The mascot: the CodeCoach logo come to life. The rounded violet square is its
 // body, the "<" and ">" brackets are its arms, and it gets a face. Pure SVG + CSS so it
 // stays crisp at any size and respects prefers-reduced-motion (see index.css).
 //
 // moods: idle | happy | thinking | concerned | celebrate | wave | sleepy | surprised | dizzy
-
-import { useId } from 'react';
 
 const EYES = {
   idle: 'open',
@@ -17,6 +15,9 @@ const EYES = {
   surprised: 'wide',
   dizzy: 'x',
 };
+
+// Brackets is the one violet thing in the app; everything else uses the amber accent.
+const BODY = '#8b5cf6';
 
 const MOUTHS = {
   idle: 'M27 41 Q32 45 37 41',
@@ -31,7 +32,6 @@ const MOUTHS = {
 };
 
 export function MascotFigure({ mood = 'idle', size = 64, className = '', walking = false, title = 'Brackets, the CodeCoach mascot' }) {
-  const id = useId().replace(/:/g, '');
   const eyes = EYES[mood] ?? 'open';
   const filledMouth = mood === 'happy' || mood === 'celebrate' || mood === 'surprised';
 
@@ -45,19 +45,9 @@ export function MascotFigure({ mood = 'idle', size = 64, className = '', walking
       aria-label={title || undefined}
       aria-hidden={title ? undefined : true}
     >
-      <defs>
-        <linearGradient id={`${id}-body`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#8b5cf6" />
-          <stop offset="1" stopColor="#d946ef" />
-        </linearGradient>
-        <radialGradient id={`${id}-shine`} cx="0.3" cy="0.2" r="0.7">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.35" />
-          <stop offset="1" stopColor="#fff" stopOpacity="0" />
-        </radialGradient>
-      </defs>
 
       {/* soft ground shadow */}
-      <ellipse className="cc-mascot__shadow" cx="32" cy="61" rx="16" ry="2.5" fill="currentColor" opacity="0.15" />
+      <ellipse className="cc-mascot__shadow" cx="32" cy="61" rx="16" ry="2.5" fill="var(--cc-fg)" opacity="0.12" />
 
       <g className="cc-mascot__body">
         {/* left arm "<" */}
@@ -65,7 +55,7 @@ export function MascotFigure({ mood = 'idle', size = 64, className = '', walking
           className="cc-mascot__arm-left"
           d="M8 24 L1 32 L8 40"
           fill="none"
-          stroke={`url(#${id}-body)`}
+          stroke={BODY}
           strokeWidth="4.5"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -75,19 +65,18 @@ export function MascotFigure({ mood = 'idle', size = 64, className = '', walking
           className="cc-mascot__arm-right"
           d="M56 24 L63 32 L56 40"
           fill="none"
-          stroke={`url(#${id}-body)`}
+          stroke={BODY}
           strokeWidth="4.5"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
 
-        <rect x="9" y="9" width="46" height="46" rx="13" fill={`url(#${id}-body)`} />
-        <rect x="9" y="9" width="46" height="46" rx="13" fill={`url(#${id}-shine)`} />
+        <rect x="9" y="9" width="46" height="46" rx="13" fill={BODY} />
 
         {/* antenna "/" — the slash of </> */}
         <g className="cc-mascot__antenna">
-          <path d="M36 9 L40 2" stroke="#c084fc" strokeWidth="3" strokeLinecap="round" />
-          <circle cx="40.5" cy="2" r="2.6" fill="#f0abfc" />
+          <path d="M36 9 L40 2" stroke="#a78bfa" strokeWidth="3" strokeLinecap="round" />
+          <circle cx="40.5" cy="2" r="2.6" fill="#c4b5fd" />
         </g>
 
         {/* cheeks */}

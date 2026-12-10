@@ -6,25 +6,30 @@
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  --animate-fade-in: fade-in 0.35s ease-out both;
-  --animate-slide-up: slide-up 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  --animate-pop: pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+  /* One easing curve for all UI motion. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-fade-in: fade-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-slide-up: slide-up 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-pop: pop 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
 
   @keyframes fade-in {
     from { opacity: 0; }
     to { opacity: 1; }
   }
   @keyframes slide-up {
-    from { opacity: 0; transform: translateY(10px); }
+    from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: translateY(0); }
   }
   @keyframes pop {
-    from { opacity: 0; transform: scale(0.92); }
+    from { opacity: 0; transform: scale(0.97); }
     to { opacity: 1; transform: scale(1); }
   }
 }
 
-/* Semantic surface tokens, swapped by the .dark class on <html>. */
+/* Semantic tokens, swapped by the .dark class on <html>. Graphite neutrals so the
+   content carries the color; one amber accent (think: a desk lamp over the editor)
+   used for the primary action, the selection and the one figure that matters.
+   Violet belongs to Brackets alone. */
 @theme inline {
   --color-canvas: var(--cc-canvas);
   --color-panel: var(--cc-panel);
@@ -33,27 +38,37 @@
   --color-fg: var(--cc-fg);
   --color-muted: var(--cc-muted);
   --color-faint: var(--cc-faint);
+  --color-accent: var(--cc-accent);
+  --color-accent-fg: var(--cc-accent-fg);
+  --color-accent-ink: var(--cc-accent-ink);
+  --color-brand: #8b5cf6;
 }
 
 :root {
-  --cc-canvas: #f4f5f9;
+  --cc-canvas: #fafafa;
   --cc-panel: #ffffff;
-  --cc-inset: #f0f2f7;
-  --cc-line: #e2e5ee;
-  --cc-fg: #0f1729;
-  --cc-muted: #5a6478;
-  --cc-faint: #98a1b3;
+  --cc-inset: #f4f4f5;
+  --cc-line: #e8e8e9;
+  --cc-fg: #171717;
+  --cc-muted: #525252;
+  --cc-faint: #737373;
+  --cc-accent: #f2a93b;
+  --cc-accent-fg: #1f1505;
+  --cc-accent-ink: #a35a06;
   color-scheme: light;
 }
 
 .dark {
-  --cc-canvas: #0a0c11;
-  --cc-panel: #11141b;
-  --cc-inset: #171b24;
-  --cc-line: #232835;
-  --cc-fg: #e7eaf1;
-  --cc-muted: #9aa3b6;
-  --cc-faint: #5d6679;
+  --cc-canvas: #141415;
+  --cc-panel: #19191b;
+  --cc-inset: #232325;
+  --cc-line: #2b2b2e;
+  --cc-fg: #ededed;
+  --cc-muted: #a1a1a6;
+  --cc-faint: #85858b;
+  --cc-accent: #f2a93b;
+  --cc-accent-fg: #1f1505;
+  --cc-accent-ink: #f2b24f;
   color-scheme: dark;
 }
 
@@ -68,7 +83,7 @@ body {
 }
 
 ::selection {
-  background: color-mix(in oklab, var(--color-violet-500) 35%, transparent);
+  background: color-mix(in oklab, var(--cc-accent) 35%, transparent);
 }
 
 /* Slim scrollbars */
@@ -98,14 +113,7 @@ body {
 }
 
 kbd {
-  @apply rounded border border-line bg-inset px-1.5 py-0.5 font-mono text-[10px] text-muted;
-}
-
-/* Background glow for hero areas */
-.cc-glow {
-  background:
-    radial-gradient(60rem 30rem at 10% -10%, color-mix(in oklab, var(--color-violet-500) 18%, transparent), transparent 60%),
-    radial-gradient(50rem 25rem at 100% 0%, color-mix(in oklab, var(--color-fuchsia-500) 12%, transparent), transparent 60%);
+  @apply rounded border border-line bg-inset px-1.5 py-0.5 font-mono text-xs leading-none text-muted;
 }
 
 /* ---------- Mascot animations ---------- */
@@ -117,9 +125,9 @@ kbd {
   transform-box: fill-box;
   transform-origin: center;
 }
-.cc-mascot__body { animation: cc-bob 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
+.cc-mascot__body { transform-origin: 50% 100%; }
 .cc-mascot__eyes { animation: cc-blink 4.5s infinite; }
-.cc-mascot__antenna { transform-origin: 0% 100%; animation: cc-sway 2.6s ease-in-out infinite; }
+.cc-mascot__antenna { transform-origin: 0% 100%; }
 .cc-mascot__dots { animation: cc-float 1.4s ease-in-out infinite; }
 .cc-mascot--wave .cc-mascot__arm-right { transform-origin: 0% 50%; animation: cc-wave 0.9s ease-in-out infinite; }
 .cc-mascot--celebrate .cc-mascot__body { animation: cc-jump 0.7s cubic-bezier(0.3, 0.7, 0.4, 1.4) infinite; }
@@ -127,7 +135,6 @@ kbd {
 .cc-mascot--celebrate .cc-mascot__arm-right { animation: cc-arm-up-right 0.7s ease-in-out infinite; }
 .cc-mascot__sparkles { animation: cc-twinkle 0.7s ease-in-out infinite alternate; }
 .cc-mascot--thinking .cc-mascot__body { animation: cc-tilt 2.4s ease-in-out infinite; }
-.cc-mascot--concerned .cc-mascot__body { animation: cc-bob 4.5s ease-in-out infinite; }
 .cc-mascot--sleepy .cc-mascot__body { animation: cc-breathe 3.6s ease-in-out infinite; }
 .cc-mascot--sleepy .cc-mascot__eyes { animation: none; }
 
@@ -145,10 +152,8 @@ kbd {
 @keyframes cc-walk { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-3.5px) rotate(3deg); } }
 @keyframes cc-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-0.8px); } 75% { transform: translateX(0.8px); } }
 @keyframes cc-spin { to { transform: rotate(360deg); } }
-@keyframes cc-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
 @keyframes cc-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.02, 0.97); } }
 @keyframes cc-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
-@keyframes cc-sway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(8deg); } }
 @keyframes cc-float { 0%, 100% { transform: translateY(0); opacity: 0.7; } 50% { transform: translateY(-2px); opacity: 1; } }
 @keyframes cc-wave { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-28deg); } }
 @keyframes cc-jump { 0%, 100% { transform: translateY(0) scale(1, 1); } 40% { transform: translateY(-7px) scale(0.97, 1.04); } 80% { transform: translateY(0) scale(1.05, 0.95); } }
@@ -157,16 +162,13 @@ kbd {
 @keyframes cc-twinkle { from { opacity: 0.3; transform: scale(0.8); } to { opacity: 1; transform: scale(1.1); } }
 @keyframes cc-tilt { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
 
-/* Decorative bars on the home page */
-@keyframes cc-bar { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.55); } }
-
 /* Brackets' entrance on the home page */
 @keyframes cc-enter-side { from { transform: translateX(min(45vw, 520px)); } to { transform: translateX(0); } }
 @keyframes cc-enter-up { from { opacity: 0; transform: translateY(24px) scale(0.6); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @keyframes cc-hop { 0%, 100% { transform: translateY(0) scale(1, 1); } 35% { transform: translateY(-14px) scale(0.95, 1.06); } 75% { transform: translateY(0) scale(1.08, 0.92); } }
 
 /* Typing caret for the landing page demo */
-.cc-caret { display: inline-block; width: 0.55ch; height: 1.1em; vertical-align: -0.15em; background: var(--color-violet-400); animation: cc-caret 1s steps(1) infinite; }
+.cc-caret { display: inline-block; width: 0.55ch; height: 1.1em; vertical-align: -0.15em; background: var(--cc-accent); animation: cc-caret 1s steps(1) infinite; }
 @keyframes cc-caret { 50% { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {

@@ -49,7 +49,7 @@ export function ProblemList({ initialTopic }) {
   };
 
   return (
-    <div className="cc-glow min-h-full">
+    <div className="min-h-full">
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
         <div className="flex flex-col gap-4 animate-slide-up sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -85,7 +85,7 @@ export function ProblemList({ initialTopic }) {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search by title, number or tag…"
-              className="h-10 w-full rounded-xl border border-line bg-panel pl-9 pr-9 text-sm outline-none transition focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10"
+              className="h-10 w-full rounded-xl border border-line bg-panel pl-9 pr-9 text-sm outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/15"
             />
             {query && (
               <button
@@ -108,7 +108,7 @@ export function ProblemList({ initialTopic }) {
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value)}
-              className="h-9 rounded-lg border border-line bg-panel px-2 text-sm outline-none focus:border-violet-500"
+              className="h-9 rounded-lg border border-line bg-panel px-2 text-sm outline-none focus:border-accent"
               aria-label="Sort problems"
             >
               <option value="default">Sort: Number</option>
@@ -130,7 +130,7 @@ export function ProblemList({ initialTopic }) {
           {filtered.length === 0 ? (
             <EmptyState icon={SearchX} title="No problems match these filters">
               {hasFilters && (
-                <button className="font-medium text-violet-500 hover:underline" onClick={clearFilters}>
+                <button className="font-medium text-accent-ink hover:underline" onClick={clearFilters}>
                   Clear all filters
                 </button>
               )}
@@ -148,7 +148,7 @@ export function ProblemList({ initialTopic }) {
                     >
                       <StatusIcon status={st} />
                       <div className="min-w-0">
-                        <p className="truncate font-medium transition-colors group-hover:text-violet-500">
+                        <p className="truncate font-medium transition-colors group-hover:text-accent-ink">
                           <span className="mr-1.5 tabular-nums text-faint">{p.id}.</span>
                           {p.title}
                         </p>
@@ -182,8 +182,8 @@ function TopicChip({ active, onClick, label, count }) {
       onClick={onClick}
       className={`flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium transition-all ${
         active
-          ? 'border-violet-500 bg-violet-500 text-white shadow-md shadow-violet-500/25'
-          : 'border-line bg-panel text-muted hover:border-violet-500/50 hover:text-fg'
+          ? 'border-accent bg-accent text-accent-fg'
+          : 'border-line bg-panel text-muted hover:border-faint/50 hover:text-fg'
       }`}
     >
       {label}
