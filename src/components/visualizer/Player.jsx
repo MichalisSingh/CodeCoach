@@ -17,7 +17,7 @@ export function PlayerControls({ player, speed, onSpeed, onShuffle }) {
         </button>
         <button
           onClick={player.toggle}
-          className="grid size-11 place-items-center rounded-full bg-gradient-to-br from-violet-600 to-fuchsia-600 text-white shadow-lg shadow-violet-600/30 transition hover:brightness-110"
+          className="grid size-11 place-items-center rounded-full bg-accent text-accent-fg transition-[filter,transform] hover:brightness-105 active:scale-[0.97]"
           aria-label={isPlaying ? 'Pause' : atEnd ? 'Replay' : 'Play'}
           title={isPlaying ? 'Pause (space)' : 'Play (space)'}
         >
@@ -37,7 +37,7 @@ export function PlayerControls({ player, speed, onSpeed, onShuffle }) {
         max={total - 1}
         value={index}
         onChange={(e) => player.seek(Number(e.target.value))}
-        className="min-w-32 flex-1 accent-violet-500"
+        className="min-w-32 flex-1 accent-accent"
         aria-label="Scrub through steps"
       />
       <span className="w-24 text-right font-mono text-xs tabular-nums text-muted">
@@ -73,7 +73,7 @@ export function Pseudocode({ lines, active }) {
         <li
           key={i}
           className={`flex gap-3 rounded-md px-2 py-1 transition-colors duration-150 ${
-            i === active ? 'bg-violet-500/15 text-fg' : 'text-muted'
+            i === active ? 'bg-accent/15 text-fg' : 'text-muted'
           }`}
         >
           <span className="w-4 shrink-0 select-none text-right text-faint">{i + 1}</span>
@@ -86,7 +86,7 @@ export function Pseudocode({ lines, active }) {
 
 export function Narration({ children }) {
   return (
-    <div className="flex min-h-12 items-center rounded-xl border border-violet-500/20 bg-violet-500/5 px-4 py-2.5 text-sm" aria-live="polite">
+    <div className="flex min-h-12 items-center rounded-xl border border-accent/20 bg-accent/5 px-4 py-2.5 text-sm" aria-live="polite">
       {children}
     </div>
   );

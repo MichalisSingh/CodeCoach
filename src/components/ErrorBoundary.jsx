@@ -19,7 +19,7 @@ export class ErrorBoundary extends Component {
         <div>
           <p className="text-lg font-semibold">Something went wrong on this page.</p>
           <p className="mt-1 text-sm text-muted">{String(this.state.error.message ?? this.state.error)}</p>
-          <a href="#/" onClick={() => this.setState({ error: null })} className="mt-4 inline-block text-sm font-medium text-violet-500 hover:underline">
+          <a href="#/" onClick={() => this.setState({ error: null })} className="mt-4 inline-block text-sm font-medium text-accent-ink hover:underline">
             Back to home
           </a>
         </div>

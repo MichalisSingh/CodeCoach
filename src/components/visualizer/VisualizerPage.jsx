@@ -23,10 +23,10 @@ export function VisualizerPage({ id }) {
   useEffect(() => openVisualizer(active), [active, openVisualizer]);
 
   return (
-    <div className="cc-glow min-h-full">
+    <div className="min-h-full">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-10">
         <div className="animate-slide-up">
-          <p className="flex items-center gap-1.5 text-sm font-medium text-violet-500">
+          <p className="flex items-center gap-1.5 text-sm font-medium text-accent-ink">
             <ListOrdered size={15} /> Algorithm Visualizer
           </p>
           <h1 className="mt-1 text-3xl font-extrabold tracking-tight">See how it works, step by step</h1>
@@ -47,11 +47,11 @@ export function VisualizerPage({ id }) {
                 aria-current={on ? 'page' : undefined}
                 className={`group rounded-2xl border p-4 transition-all ${
                   on
-                    ? 'border-violet-500 bg-violet-500/10 shadow-lg shadow-violet-500/10'
-                    : 'border-line bg-panel hover:-translate-y-0.5 hover:border-violet-500/50'
+                    ? 'border-accent bg-accent/10'
+                    : 'border-line bg-panel hover:border-faint/50'
                 }`}
               >
-                <span className={`grid size-9 place-items-center rounded-xl ${on ? 'bg-violet-500 text-white' : 'bg-inset text-muted group-hover:text-violet-500'}`}>
+                <span className={`grid size-9 place-items-center rounded-xl ${on ? 'bg-accent text-accent-fg' : 'bg-inset text-muted group-hover:text-accent-ink'}`}>
                   <Icon size={18} />
                 </span>
                 <p className="mt-3 font-semibold">{v.name}</p>

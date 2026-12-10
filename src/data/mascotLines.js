@@ -41,7 +41,7 @@ export const LINES = {
   // T7 — success
   solvedFirstTry: [
     'All tests pass on your first submit, with no hints. That approach was spot on.',
-    'First-try accept! Your edge-case handling held up.',
+    'First-try accept. Your edge-case handling held up.',
   ],
   solvedNoHints: [
     'Accepted, with no hints needed. Check the coach review for complexity notes.',
@@ -49,7 +49,7 @@ export const LINES = {
   ],
   solvedWithHints: [
     'Accepted with {hints} hint{s}. Using hints well is a skill too.',
-    'All green! The hint pointed the way, and you wrote it. It comes back for review in a day.',
+    'All green. The hint pointed the way, and you wrote it. It comes back for review in a day.',
   ],
   resolved: ['Solved again. That recall is what spaced repetition is for.', 'Still got it. Nice review.'],
   samplesPass: ['Samples pass. Submit to try the hidden tests.', 'Looking good on the samples. Edge cases live in the hidden tests.'],
@@ -63,9 +63,9 @@ export const LINES = {
   noError: ['No error to explain right now. Run your code and I\'ll take a look.'],
   muted: ["Got it. I'll stay quiet on this problem. Click me if you need me."],
   // Dashboard / home
-  dashNew: ["Hi, I'm Brackets! Let's solve your first problem together."],
+  dashNew: ["Hi, I'm Brackets. Let's solve your first problem together."],
   dashSolvedToday: ['You practised today. That counts.', 'Nice work today. Your heatmap just got brighter.'],
-  dashGoalMet: ['Weekly goal reached! Anything extra is a bonus.'],
+  dashGoalMet: ['Weekly goal reached. Anything extra is a bonus.'],
   dashReviewsDue: ['{n} review{s} due. Re-solving from memory is how patterns stick.'],
   dashGap: ["Welcome back, no pressure. Let's pick up something friendly."],
   dashDefault: ['Ready when you are. Up next is a good place to start.'],

@@ -1,17 +1,19 @@
+import { useEffect, useRef } from 'react';
 import { addDays, dateKey, parseKey } from '../lib/dates';
 
 const WEEKS = 52;
-const LEVELS = [
-  'bg-inset',
-  'bg-violet-300 dark:bg-violet-900',
-  'bg-violet-400 dark:bg-violet-700',
-  'bg-violet-500 dark:bg-violet-500',
-  'bg-violet-600 dark:bg-violet-400',
-];
+// One hue, rising intensity: the accent is the only color in the chart.
+const LEVELS = ['bg-inset', 'bg-accent/25', 'bg-accent/45', 'bg-accent/70', 'bg-accent'];
 const level = (n) => (n <= 0 ? 0 : n === 1 ? 1 : n <= 3 ? 2 : n <= 6 ? 3 : 4);
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 export function Heatmap({ activity }) {
+  // On narrow cards the year scrolls sideways; start at the newest weeks.
+  const scroller = useRef(null);
+  useEffect(() => {
+    const el = scroller.current;
+    if (el) el.scrollLeft = el.scrollWidth;
+  }, []);
   const today = dateKey();
   const todayDow = parseKey(today).getDay();
   // Start on the Sunday WEEKS-1 weeks ago so the last column is the current week.
@@ -32,9 +34,9 @@ export function Heatmap({ activity }) {
 
   return (
     <div>
-      <div className="overflow-x-auto pb-1">
-        <div className="inline-flex min-w-full flex-col gap-1">
-          <div className="flex gap-[3px] pl-7 text-[10px] text-faint">
+      <div ref={scroller} className="overflow-x-auto pb-1">
+        <div className="inline-flex min-w-full flex-col gap-1 pr-6">
+          <div className="flex gap-1 pl-9 font-mono text-xs text-faint">
             {weeks.map((days, i) => {
               const first = parseKey(days[0].key);
               const showMonth = i === 0 || first.getDate() <= 7;
@@ -45,8 +47,8 @@ export function Heatmap({ activity }) {
               );
             })}
           </div>
-          <div className="flex gap-[3px]">
-            <div className="flex w-6 shrink-0 flex-col gap-[3px] pr-1 text-[10px] leading-3 text-faint">
+          <div className="flex gap-1">
+            <div className="sticky left-0 z-10 flex w-8 shrink-0 flex-col gap-1 bg-panel font-mono text-xs leading-3 text-faint">
               {['', 'Mon', '', 'Wed', '', 'Fri', ''].map((l, i) => (
                 <span key={i} className="h-3">
                   {l}
@@ -54,14 +56,14 @@ export function Heatmap({ activity }) {
               ))}
             </div>
             {weeks.map((days, i) => (
-              <div key={i} className="flex flex-col gap-[3px]">
+              <div key={i} className="flex flex-col gap-1">
                 {days.map((d) => (
                   <div
                     key={d.key}
                     title={d.future ? '' : `${d.count} submission${d.count === 1 ? '' : 's'} on ${parseKey(d.key).toDateString()}`}
-                    className={`size-3 rounded-[3px] transition-transform hover:scale-125 ${
+                    className={`size-3 rounded-[3px] ${
                       d.future ? 'opacity-0' : LEVELS[level(d.count)]
-                    } ${d.key === today ? 'ring-1 ring-violet-500 ring-offset-1 ring-offset-panel' : ''}`}
+                    } ${d.key === today ? 'ring-1 ring-fg/50 ring-offset-1 ring-offset-panel' : ''}`}
                   />
                 ))}
               </div>
@@ -71,7 +73,7 @@ export function Heatmap({ activity }) {
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
         <span>
-          <strong className="text-fg">{total}</strong> submissions · <strong className="text-fg">{activeDays}</strong> active days in the past year
+          <span className="font-mono tabular-nums text-fg">{total}</span> submissions · <span className="font-mono tabular-nums text-fg">{activeDays}</span> active days in the past year
         </span>
         <span className="flex items-center gap-1">
           Less

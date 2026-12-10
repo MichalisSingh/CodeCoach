@@ -1,22 +1,19 @@
 import { Fragment } from 'react';
 import { Circle, CircleCheck, CircleDot } from 'lucide-react';
 
-const DIFFICULTY_STYLES = {
-  Easy: 'text-emerald-600 bg-emerald-500/10 ring-emerald-500/25 dark:text-emerald-400',
-  Medium: 'text-amber-600 bg-amber-500/10 ring-amber-500/25 dark:text-amber-400',
-  Hard: 'text-rose-600 bg-rose-500/10 ring-rose-500/25 dark:text-rose-400',
-};
-
+// Difficulty is meaning, not decoration: toned semantic colors as quiet text with a dot.
+// Medium uses yellow so it never reads as the amber accent.
 const DIFFICULTY_TEXT = {
-  Easy: 'text-emerald-600 dark:text-emerald-400',
-  Medium: 'text-amber-600 dark:text-amber-400',
-  Hard: 'text-rose-600 dark:text-rose-400',
+  Easy: 'text-emerald-700 dark:text-emerald-400',
+  Medium: 'text-yellow-700 dark:text-yellow-400',
+  Hard: 'text-rose-700 dark:text-rose-400',
 };
 
 export function DifficultyBadge({ difficulty, plain = false, className = '' }) {
   if (plain) return <span className={`text-sm font-medium ${DIFFICULTY_TEXT[difficulty]} ${className}`}>{difficulty}</span>;
   return (
-    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${DIFFICULTY_STYLES[difficulty]} ${className}`}>
+    <span className={`inline-flex items-center gap-1.5 rounded-md bg-inset px-2 py-0.5 text-xs font-medium ${DIFFICULTY_TEXT[difficulty]} ${className}`}>
+      <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
       {difficulty}
     </span>
   );
@@ -30,7 +27,7 @@ export function StatusIcon({ status, size = 18 }) {
 
 export function Card({ className = '', children, ...rest }) {
   return (
-    <div className={`rounded-2xl border border-line bg-panel shadow-sm shadow-black/[0.03] dark:shadow-none ${className}`} {...rest}>
+    <div className={`rounded-2xl border border-line bg-panel shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:shadow-none ${className}`} {...rest}>
       {children}
     </div>
   );
@@ -40,8 +37,8 @@ export function CardHeader({ icon: Icon, title, action, subtitle }) {
   return (
     <div className="flex items-start justify-between gap-3 px-5 pt-5">
       <div className="min-w-0">
-        <h3 className="flex items-center gap-2 text-sm font-semibold text-fg">
-          {Icon && <Icon size={16} className="text-violet-500" />}
+        <h3 className="flex items-center gap-2 text-sm font-medium text-fg">
+          {Icon && <Icon size={16} strokeWidth={1.75} className="text-faint" />}
           {title}
         </h3>
         {subtitle && <p className="mt-0.5 text-xs text-muted">{subtitle}</p>}
@@ -52,9 +49,8 @@ export function CardHeader({ icon: Icon, title, action, subtitle }) {
 }
 
 const BUTTON_VARIANTS = {
-  primary:
-    'bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white shadow-md shadow-violet-600/25 hover:brightness-110 active:brightness-95',
-  success: 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20 hover:bg-emerald-500',
+  primary: 'bg-accent text-accent-fg shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] hover:brightness-105',
+  success: 'bg-emerald-600 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.15)] hover:bg-emerald-500',
   secondary: 'bg-inset text-fg ring-1 ring-inset ring-line hover:bg-line/60',
   ghost: 'text-muted hover:text-fg hover:bg-inset',
   danger: 'bg-rose-600 text-white hover:bg-rose-500',
@@ -65,7 +61,7 @@ export function Button({ variant = 'secondary', size = 'md', className = '', chi
   return (
     <button
       type="button"
-      className={`inline-flex shrink-0 items-center justify-center rounded-lg font-medium transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-500 disabled:pointer-events-none disabled:opacity-50 ${sizes[size]} ${BUTTON_VARIANTS[variant]} ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-lg font-medium transition-[background-color,color,filter,transform] duration-150 ease-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-50 ${sizes[size]} ${BUTTON_VARIANTS[variant]} ${className}`}
       {...rest}
     >
       {children}
@@ -73,11 +69,11 @@ export function Button({ variant = 'secondary', size = 'md', className = '', chi
   );
 }
 
-export function ProgressBar({ value, max, className = '', barClassName = 'bg-gradient-to-r from-violet-500 to-fuchsia-500' }) {
+export function ProgressBar({ value, max, className = '', barClassName = 'bg-accent' }) {
   const pct = max ? Math.min(100, (value / max) * 100) : 0;
   return (
-    <div className={`h-1.5 overflow-hidden rounded-full bg-inset ${className}`}>
-      <div className={`h-full rounded-full transition-[width] duration-700 ease-out ${barClassName}`} style={{ width: `${pct}%` }} />
+    <div className={`h-1 overflow-hidden rounded-full bg-inset ${className}`}>
+      <div className={`h-full rounded-full transition-[width] duration-500 ease-out ${barClassName}`} style={{ width: `${pct}%` }} />
     </div>
   );
 }
@@ -94,14 +90,14 @@ export function Tabs({ tabs, active, onChange, className = '' }) {
             role="tab"
             aria-selected={isActive}
             onClick={() => onChange(t.id)}
-            className={`relative flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
+            className={`relative flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-accent ${
               isActive ? 'bg-inset text-fg' : 'text-muted hover:text-fg'
             }`}
           >
-            {Icon && <Icon size={14} className={isActive ? t.iconClass ?? 'text-violet-500' : ''} />}
+            {Icon && <Icon size={14} strokeWidth={1.75} className={isActive ? t.iconClass ?? 'text-fg' : ''} />}
             {t.label}
             {t.badge != null && (
-              <span className="rounded-full bg-line px-1.5 text-[10px] leading-4 text-muted">{t.badge}</span>
+              <span className="font-mono text-xs tabular-nums text-faint">{t.badge}</span>
             )}
           </button>
         );
@@ -126,7 +122,7 @@ export function RichText({ text, className = '' }) {
             }
             if (part.startsWith('**') && part.endsWith('**')) {
               return (
-                <strong key={j} className="font-semibold text-fg">
+                <strong key={j} className="font-medium text-fg">
                   {part.slice(2, -2)}
                 </strong>
               );

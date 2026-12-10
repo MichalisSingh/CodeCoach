@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CircleAlert, CircleCheck, FlaskConical, Info, LoaderCircle, Sparkles, Terminal, TriangleAlert } from 'lucide-react';
+import { CircleAlert, CircleCheck, FlaskConical, Info, LoaderCircle, ScanSearch, Terminal, TriangleAlert } from 'lucide-react';
 import { formatValue } from '../../lib/judge';
 import { SAMPLE_COUNT } from '../../data/problems';
 import { EmptyState, Tabs } from '../ui';
@@ -16,7 +16,7 @@ export function ConsolePanel({ problem, tab, onTabChange, running, result, revie
   const tabs = [
     { id: 'testcases', label: 'Testcases', icon: FlaskConical },
     { id: 'result', label: 'Result', icon: Terminal, iconClass: result ? STATUS_STYLE[result.status] : undefined },
-    { id: 'review', label: 'Coach review', icon: Sparkles, iconClass: 'text-fuchsia-500' },
+    { id: 'review', label: 'Coach review', icon: ScanSearch },
   ];
 
   return (
@@ -101,7 +101,7 @@ function Result({ problem, running, result, highlight }) {
   if (running) {
     return (
       <div className="flex h-full min-h-32 items-center justify-center gap-2 text-sm text-muted">
-        <LoaderCircle size={18} className="animate-spin text-violet-500" /> Running your code…
+        <LoaderCircle size={18} className="animate-spin text-faint" /> Running your code…
       </div>
     );
   }
@@ -148,7 +148,7 @@ function Result({ problem, running, result, highlight }) {
           {c && (
             <div
               className={`space-y-3 rounded-xl transition-shadow ${
-                highlight && highlight.index === active ? 'p-2 ring-2 ring-violet-500/60 animate-pop' : ''
+                highlight && highlight.index === active ? 'p-2 ring-2 ring-accent/60 animate-pop' : ''
               }`}
             >
               {active >= SAMPLE_COUNT && <p className="text-xs font-medium text-amber-500">Hidden test case</p>}
@@ -180,7 +180,7 @@ const REVIEW_ICON = {
 function Review({ review }) {
   if (!review) {
     return (
-      <EmptyState icon={Sparkles} title="Run your code to get a review">
+      <EmptyState icon={ScanSearch} title="Run your code to get a review">
         The coach inspects your solution's structure — loop nesting, data structures, recursion and style — and
         estimates its time complexity.
       </EmptyState>

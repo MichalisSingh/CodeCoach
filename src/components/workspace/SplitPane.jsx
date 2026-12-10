@@ -50,8 +50,8 @@ export function SplitPane({ direction = 'horizontal', initial = 0.5, min = 0.2, 
         }`}
       >
         <span
-          className={`rounded-full transition-colors group-hover:bg-violet-500 group-focus-visible:bg-violet-500 ${
-            dragging ? 'bg-violet-500' : 'bg-line'
+          className={`rounded-full transition-colors group-hover:bg-accent group-focus-visible:bg-accent ${
+            dragging ? 'bg-accent' : 'bg-line'
           } ${horizontal ? 'h-8 w-1' : 'h-1 w-8'}`}
         />
       </div>

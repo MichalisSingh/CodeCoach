@@ -92,7 +92,7 @@ export function BinarySearchVisualizer() {
                 value={draft}
                 onChange={(e) => setDraft(e.target.value.replace(/[^\d-]/g, ''))}
                 onKeyDown={(e) => e.key === 'Enter' && applyTarget()}
-                className="h-9 w-20 rounded-lg border border-line bg-inset px-3 font-mono text-sm text-fg outline-none focus:border-violet-500"
+                className="h-9 w-20 rounded-lg border border-line bg-inset px-3 font-mono text-sm text-fg outline-none focus:border-accent"
               />
               <Button onClick={applyTarget}>
                 <Search size={14} /> Search
@@ -110,7 +110,7 @@ export function BinarySearchVisualizer() {
                 setSize(Number(e.target.value));
                 newArray(Number(e.target.value));
               }}
-              className="mt-2 block w-36 accent-violet-500"
+              className="mt-2 block w-36 accent-accent"
             />
           </label>
           <Button variant="ghost" onClick={() => newArray()}>

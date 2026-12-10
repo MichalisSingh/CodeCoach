@@ -79,11 +79,11 @@ Arrays & Hashing, Two Pointers, Sliding Window, Stack, Binary Search, Linked Lis
 <table>
 <tr>
 <td width="50%"><img src="docs/screenshots/workspace.png" alt="Problem workspace with editor, test results and Brackets" /></td>
-<td width="50%"><img src="docs/screenshots/dashboard.png" alt="Dashboard with up-next card, weekly goal, stats and badges" /></td>
+<td width="50%"><img src="docs/screenshots/dashboard.png" alt="Dashboard with up-next card, weekly goal, stats and activity heatmap" /></td>
 </tr>
 <tr>
 <td align="center"><sub><b>Workspace</b>: editor, test results, hints, and Brackets in its spot</sub></td>
-<td align="center"><sub><b>Dashboard</b>: what to do next, weekly goal, stats and badges</sub></td>
+<td align="center"><sub><b>Dashboard</b>: what to do next, weekly goal, stats and a year of activity</sub></td>
 </tr>
 <tr>
 <td><img src="docs/screenshots/visualizer.png" alt="Bubble sort visualizer comparing two bars" /></td>

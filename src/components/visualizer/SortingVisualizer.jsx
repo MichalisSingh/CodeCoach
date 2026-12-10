@@ -48,8 +48,8 @@ export function SortingVisualizer() {
             onClick={() => setAlgoId(a.id)}
             className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition-all ${
               a.id === algoId
-                ? 'border-violet-500 bg-violet-500 text-white shadow-md shadow-violet-500/25'
-                : 'border-line bg-panel text-muted hover:border-violet-500/50 hover:text-fg'
+                ? 'border-accent bg-accent text-accent-fg'
+                : 'border-line bg-panel text-muted hover:border-faint/50 hover:text-fg'
             }`}
           >
             {a.name}
@@ -90,7 +90,7 @@ export function SortingVisualizer() {
                   key={p.id}
                   onClick={() => regenerate(p.id)}
                   className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
-                    preset === p.id ? 'bg-violet-500/15 text-violet-600 dark:text-violet-300' : 'bg-inset text-muted hover:text-fg'
+                    preset === p.id ? 'bg-accent/15 text-accent-ink' : 'bg-inset text-muted hover:text-fg'
                   }`}
                 >
                   {p.label}
@@ -109,7 +109,7 @@ export function SortingVisualizer() {
                   setSize(n);
                   regenerate(preset === 'custom' ? 'random' : preset, n);
                 }}
-                className="mt-1 w-full accent-violet-500"
+                className="mt-1 w-full accent-accent"
               />
             </label>
             <div className="mt-3">
@@ -123,7 +123,7 @@ export function SortingVisualizer() {
                   onChange={(e) => setCustom(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && applyCustom()}
                   placeholder="e.g. 5, 2, 9, 1, 7"
-                  className="h-9 min-w-0 flex-1 rounded-lg border border-line bg-inset px-3 font-mono text-sm outline-none focus:border-violet-500"
+                  className="h-9 min-w-0 flex-1 rounded-lg border border-line bg-inset px-3 font-mono text-sm outline-none focus:border-accent"
                 />
                 <Button size="md" onClick={applyCustom}>
                   Apply
@@ -168,7 +168,7 @@ function SortingStage({ algo, frame, player, speed, onSpeed, onShuffle }) {
           <ArrowLeftRight size={14} className="text-faint" /> {algo.id === 'merge' ? 'Writes' : 'Swaps'}
           <strong className="font-mono tabular-nums text-fg">{frame.writes}</strong>
         </span>
-        <button onClick={onShuffle} className="ml-auto flex items-center gap-1.5 text-xs font-medium text-violet-500 hover:underline">
+        <button onClick={onShuffle} className="ml-auto flex items-center gap-1.5 text-xs font-medium text-accent-ink hover:underline">
           <Shuffle size={13} /> Shuffle
         </button>
       </div>
@@ -178,7 +178,7 @@ function SortingStage({ algo, frame, player, speed, onSpeed, onShuffle }) {
         <div className="relative h-64 sm:h-72" onMouseLeave={() => setHover(null)}>
           {frame.range && (
             <div
-              className="absolute inset-y-0 rounded-md bg-violet-500/[0.07] ring-1 ring-inset ring-violet-500/20 transition-all duration-200"
+              className="absolute inset-y-0 rounded-md bg-accent/[0.07] ring-1 ring-inset ring-accent/20 transition-all duration-200"
               style={{ left: `${frame.range[0] * slot}%`, width: `${(frame.range[1] - frame.range[0] + 1) * slot}%` }}
             />
           )}

@@ -61,7 +61,7 @@ function Description({ problem, ps }) {
           <DifficultyBadge difficulty={problem.difficulty} />
           <a
             href={`#/problems?topic=${encodeURIComponent(problem.topic)}`}
-            className="rounded-full bg-violet-500/10 px-2.5 py-0.5 text-xs font-semibold text-violet-500 hover:bg-violet-500/20"
+            className="rounded-md bg-inset px-2 py-0.5 text-xs font-medium text-muted transition-colors hover:text-fg"
           >
             {problem.topic}
           </a>
@@ -84,7 +84,7 @@ function Description({ problem, ps }) {
         {problem.examples.map((ex, i) => (
           <div key={i}>
             <p className="mb-1.5 text-sm font-semibold">Example {i + 1}</p>
-            <div className="space-y-1 rounded-lg border-l-2 border-violet-500/60 bg-inset px-4 py-3 font-mono text-[13px]">
+            <div className="space-y-1 rounded-lg border-l-2 border-line bg-inset px-4 py-3 font-mono text-[13px]">
               <p className="break-words">
                 <span className="font-semibold text-muted">Input: </span>
                 {ex.input}
@@ -119,9 +119,9 @@ function Description({ problem, ps }) {
       {TOPIC_VISUALIZER[problem.topic] && (
         <a
           href={`#/visualize/${TOPIC_VISUALIZER[problem.topic]}`}
-          className="flex items-center gap-3 rounded-xl border border-violet-500/25 bg-violet-500/5 p-3 transition-colors hover:bg-violet-500/10"
+          className="flex items-center gap-3 rounded-xl border border-accent/25 bg-accent/5 p-3 transition-colors hover:bg-accent/10"
         >
-          <span className="grid size-9 place-items-center rounded-lg bg-violet-500/15 text-violet-500">
+          <span className="grid size-9 place-items-center rounded-lg bg-accent/15 text-accent-ink">
             <ChartColumn size={17} />
           </span>
           <span className="text-sm">
@@ -311,7 +311,7 @@ function Notes({ problem, ps }) {
         value={ps.notes ?? ''}
         onChange={(e) => setNotes(problem.id, e.target.value)}
         placeholder={'e.g. "Store complement → index in a map; one pass."'}
-        className="min-h-64 w-full flex-1 resize-none rounded-xl border border-line bg-inset p-4 text-sm leading-relaxed outline-none transition focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10"
+        className="min-h-64 w-full flex-1 resize-none rounded-xl border border-line bg-inset p-4 text-sm leading-relaxed outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/15"
       />
       <p className="text-xs text-faint">Saved automatically.</p>
     </div>
