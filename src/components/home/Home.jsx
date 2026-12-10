@@ -5,332 +5,370 @@ import {
   Check,
   ChevronDown,
   CircleCheck,
+  CircleX,
   CodeXml,
   ExternalLink,
   Flame,
-  FlaskConical,
+  Github,
+  Info,
   Lightbulb,
-  ListChecks,
+  LoaderCircle,
   Repeat,
   ScanSearch,
   TriangleAlert,
 } from 'lucide-react';
 import { useProgress } from '../../context/progress';
+import { useCloud } from '../../context/cloud';
 import { PROBLEMS, TOPICS } from '../../data/problems';
 import { VISUALIZERS } from '../../visualizer/catalog';
 import { MAKER, CHANGELOG } from '../../data/about';
 import { MASCOT_NAME } from '../../data/mascotLines';
-import { computeStats } from '../../lib/stats';
+import { computeStats, REVIEW_INTERVALS } from '../../lib/stats';
 import { upNext } from '../../lib/nextStep';
 import { problemHref } from '../../hooks/useHashRoute';
 import { MascotFigure } from '../mascot/MascotFigure';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { STATE_COLORS } from '../visualizer/palette';
+import { DifficultyBadge } from '../ui';
 import { HeroDemo } from './HeroDemo';
 
-// Fades sections in as they scroll into view (no-op under reduced motion via CSS).
-function Reveal({ children, className = '', delay = 0 }) {
-  const ref = useRef(null);
-  const [shown, setShown] = useState(() => typeof IntersectionObserver === 'undefined');
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setShown(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.12 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
+// One set of edges, one vertical rhythm and one look per control, shared by every section.
+const WRAP = 'mx-auto w-full max-w-6xl px-5 sm:px-8';
+const SECTION = 'py-20 sm:py-24';
+const FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink';
+const PRESS = 'transition-[transform,filter,background-color,border-color] duration-150 ease-out hover:-translate-y-px active:translate-y-0 active:scale-[0.98] motion-reduce:transform-none';
+const BTN_PRIMARY = `inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-accent px-5 font-medium text-accent-fg shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] hover:brightness-105 ${PRESS} ${FOCUS}`;
+const BTN_SECONDARY = `inline-flex h-12 items-center justify-center gap-2 rounded-lg border border-line bg-panel px-5 font-medium text-fg hover:border-faint/40 hover:bg-inset disabled:pointer-events-none disabled:opacity-60 ${PRESS} ${FOCUS}`;
+const BTN_SMALL = `inline-flex h-11 items-center gap-2 rounded-lg border border-line bg-panel px-4 text-sm font-medium text-fg hover:bg-inset ${PRESS} ${FOCUS}`;
+const CARD = 'rounded-2xl border border-line bg-panel';
+// Linked cards lift 2px; the arrow inside nudges right.
+const LINK_CARD = `${CARD} group block transition-[transform,border-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:border-faint/40 hover:shadow-[0_10px_30px_-12px_rgba(0,0,0,0.18)] motion-reduce:transform-none ${FOCUS}`;
+const ARROW = 'transition-transform duration-200 ease-out group-hover:translate-x-0.5 motion-reduce:transform-none';
+// Text links draw their underline on hover.
+const TEXT_LINK = `rounded-sm bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat pb-px transition-[background-size,color] duration-300 ease-out hover:bg-[length:100%_1px] ${FOCUS}`;
+
+const enter = (ms) => ({ '--enter-delay': `${ms}ms` });
+
+function SectionTitle({ id, eyebrow, title, children }) {
   return (
-    <div
-      ref={ref}
-      className={`transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none ${shown ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0 motion-reduce:translate-y-0 motion-reduce:opacity-100'} ${className}`}
-      style={{ transitionDelay: `${delay}ms` }}
-    >
-      {children}
+    <div className="max-w-2xl">
+      <p className="text-sm font-medium text-accent-ink">{eyebrow}</p>
+      <h2 id={id} className="mt-3 text-3xl font-medium leading-tight tracking-[-0.02em] text-balance sm:text-4xl">
+        {title}
+      </h2>
+      {children && <p className="mt-4 text-lg leading-8 text-muted">{children}</p>}
     </div>
   );
 }
-
-const SectionTitle = ({ eyebrow, title, children }) => (
-  <div className="max-w-4xl">
-    <p className="text-sm text-muted">{eyebrow}</p>
-    <h2 className="mt-2 text-3xl font-medium leading-tight tracking-[-0.02em] sm:text-4xl">{title}</h2>
-    {children && <p className="mt-3 text-lg text-muted">{children}</p>}
-  </div>
-);
-
-const CARD = 'rounded-2xl border border-line bg-panel';
 
 export function Home() {
   const { state } = useProgress();
   const stats = computeStats(state);
   const returning = stats.submissions > 0;
-  const totalHints = PROBLEMS.reduce((n, p) => n + p.hints.length, 0);
-  const totalTests = PROBLEMS.reduce((n, p) => n + p.tests.length, 0);
+  const next = returning ? upNext(state, stats) : null;
+  const startHref = next ? problemHref(next.problem) : '#/problems/two-sum';
 
   return (
-    <div className="min-h-full">
-      {returning && <WelcomeBack state={state} stats={stats} />}
-
-      {/* 1. Hero: the pitch on the left, the product working on the right */}
-      <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-20 pt-12 sm:px-6 sm:pt-16 lg:min-h-[calc(100svh-3.5rem)] lg:grid-cols-2 lg:gap-16 lg:py-16">
-        <div className="animate-slide-up">
-          <h1 className="text-4xl font-medium leading-[1.05] tracking-[-0.03em] sm:text-5xl xl:text-[56px]">
-            Practise coding interviews with real tests and a coach that nudges, not spoils
-          </h1>
-          <p className="mt-6 max-w-xl text-lg leading-8 text-muted">
-            {PROBLEMS.length} JavaScript problems, step-by-step algorithm visualizers and spaced-repetition reviews. Free, no sign-up,
-            and everything runs in your browser.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a
-              href="#/problems/two-sum"
-              className="inline-flex h-12 items-center gap-2 rounded-lg bg-accent px-5 font-medium text-accent-fg shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] transition-[filter,transform] hover:brightness-105 active:scale-[0.98]"
-            >
-              Solve your first problem <ArrowRight size={17} />
-            </a>
-            <a
-              href="#/problems"
-              className="inline-flex h-12 items-center rounded-lg border border-line bg-panel px-5 font-medium transition-colors hover:bg-inset"
-            >
-              Browse problems
-            </a>
-          </div>
-        </div>
-        <HeroDemo />
-      </section>
-
-      {/* 2. Honest stat strip, computed from the data */}
-      <Reveal>
-        <section className="border-y border-line bg-panel">
-          <dl className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-8 px-4 py-10 sm:grid-cols-3 sm:px-6 lg:grid-cols-6">
-            {[
-              [PROBLEMS.length, 'problems'],
-              [TOPICS.length, 'interview patterns'],
-              [totalTests, 'test cases'],
-              [totalHints, 'progressive hints'],
-              [VISUALIZERS.length, 'visualizers'],
-              [0, 'accounts needed'],
-            ].map(([n, label]) => (
-              <div key={label}>
-                <dt className="sr-only">{label}</dt>
-                <dd>
-                  <span className="block font-mono text-3xl tabular-nums text-fg">{n}</span>
-                  <span className="mt-1 block text-sm text-muted">{label}</span>
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      </Reveal>
-
-      {/* 3. How it works */}
-      <section className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
-        <Reveal>
-          <SectionTitle eyebrow="How it works" title="From blank editor to green tests">
-            The same loop real interview prep needs, without the busywork.
-          </SectionTitle>
-        </Reveal>
-        <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            { icon: ListChecks, title: 'Pick a problem', text: `Browse ${PROBLEMS.length} problems by topic or difficulty, or take the problem of the day.` },
-            { icon: FlaskConical, title: 'Code and test', text: 'Write JavaScript in a real editor. Run samples instantly; submit against hidden tests.' },
-            { icon: Lightbulb, title: `Stuck? Ask ${MASCOT_NAME}`, text: 'Hints go from a gentle nudge to the full idea, then a worked solution. You choose how much.' },
-            { icon: Repeat, title: 'Review and remember', text: 'Get a coach review of your code, and solved problems return after 1, 3, 7, 14 days.' },
-          ].map((s, i) => (
-            <Reveal key={s.title} delay={i * 50}>
-              <li className={`${CARD} h-full p-5`}>
-                <div className="flex items-center justify-between">
-                  <s.icon size={18} strokeWidth={1.5} className="text-muted" />
-                  <span className="font-mono text-xs tabular-nums text-faint">{i + 1}/4</span>
-                </div>
-                <h3 className="mt-6 font-medium">{s.title}</h3>
-                <p className="mt-1.5 text-sm leading-6 text-muted">{s.text}</p>
-              </li>
-            </Reveal>
-          ))}
-        </ol>
-      </section>
-
-      {/* 4. Features */}
-      <section className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
-        <Reveal>
-          <SectionTitle eyebrow="Features" title="See the algorithm, track the effort, keep the pattern" />
-        </Reveal>
-        <div className="mt-12 grid gap-4 md:grid-cols-3">
-          <Reveal className="md:col-span-2">
-            <a href="#/visualize/sorting" className={`${CARD} group block h-full p-6 transition-colors hover:border-faint/50`}>
-              <Tag icon={ChartColumn}>Visualizers</Tag>
-              <h3 className="mt-3 text-xl font-medium">Watch algorithms think</h3>
-              <p className="mt-1 text-sm leading-6 text-muted">
-                Step through every comparison and swap of 6 sorting algorithms, binary search, stacks, queues and binary search trees.
-              </p>
-              <SortFrame />
-              <span className="mt-5 inline-flex items-center gap-1 text-sm font-medium text-accent-ink">
-                Open the visualizer <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
-              </span>
-            </a>
-          </Reveal>
-          <Reveal delay={50}>
-            <a href="#/dashboard" className={`${CARD} block h-full p-6 transition-colors hover:border-faint/50`}>
-              <Tag icon={Flame}>Progress</Tag>
-              <h3 className="mt-3 text-xl font-medium">See your effort add up</h3>
-              <p className="mt-1 text-sm leading-6 text-muted">Streaks, weekly goals, badges and a heatmap. Your progress stays on your device.</p>
-              <MiniHeatmap />
-            </a>
-          </Reveal>
-          <Reveal delay={50}>
-            <div className={`${CARD} h-full p-6`}>
-              <Tag icon={ScanSearch}>Coach review</Tag>
-              <h3 className="mt-3 text-xl font-medium">Feedback beyond pass or fail</h3>
-              <ul className="mt-5 divide-y divide-line rounded-lg border border-line font-mono text-xs">
-                <li className="flex gap-2.5 p-3">
-                  <CircleCheck size={15} strokeWidth={1.75} className="shrink-0 text-emerald-500" /> Estimated O(n), in line with optimal
-                </li>
-                <li className="flex gap-2.5 p-3">
-                  <TriangleAlert size={15} strokeWidth={1.75} className="shrink-0 text-yellow-500" /> includes() inside a loop hides an O(n)
-                </li>
-              </ul>
-            </div>
-          </Reveal>
-          <Reveal delay={100} className="md:col-span-2">
-            <div className={`${CARD} h-full p-6`}>
-              <Tag icon={Repeat}>Spaced repetition</Tag>
-              <h3 className="mt-3 text-xl font-medium">Remember patterns, not just answers</h3>
-              <p className="mt-1 text-sm leading-6 text-muted">Solved problems come back for review at growing intervals, the way memory research says sticks.</p>
-              <ol className="mt-6 flex flex-wrap items-center gap-2 font-mono text-xs">
-                {['solve', '+1d', '+3d', '+7d', '+14d', '+30d'].map((s, i) => (
-                  <li key={s} className="flex items-center gap-2">
-                    <span className={`rounded-md px-2.5 py-1.5 ${i === 0 ? 'bg-fg text-canvas' : 'bg-inset text-muted'}`}>{s}</span>
-                    {i < 5 && <ArrowRight size={12} className="text-faint" />}
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* 5. Meet the mascot */}
+    <div className="min-h-full overflow-x-clip">
+      {/* The welcome bar and the hero share the first screen. */}
+      <div className="flex flex-col lg:min-h-[calc(100svh-3.5rem)]">
+        {returning && <WelcomeBack stats={stats} next={next} />}
+        <Hero startHref={startHref} />
+      </div>
+      <HowItWorks />
+      <Features />
       <MeetMascot />
-
-      {/* 6. About the maker */}
-      <section className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
-        <Reveal>
-          <div className={`${CARD} grid gap-8 p-6 sm:p-10 md:grid-cols-[auto_1fr]`}>
-            <div className="grid size-20 place-items-center rounded-2xl bg-inset font-mono text-2xl text-fg ring-1 ring-inset ring-line">{MAKER.initials}</div>
-            <div>
-              <p className="text-sm text-muted">About the maker</p>
-              <h2 className="mt-1 text-2xl font-medium">{MAKER.name}</h2>
-              <p className="text-sm text-muted">{MAKER.role}</p>
-              <div className="mt-4 max-w-2xl space-y-3 leading-7 text-fg/90">
-                {MAKER.bio.map((p) => (
-                  <p key={p}>{p}</p>
-                ))}
-              </div>
-              <p className="mt-4 max-w-2xl text-sm text-muted">
-                Built with React, Tailwind CSS and CodeMirror. Everything runs in your browser; your progress never leaves your device.
-              </p>
-              <div className="mt-6 flex flex-wrap gap-3 text-sm">
-                <a href={MAKER.repo} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-2 rounded-lg border border-line px-3 font-medium transition-colors hover:bg-inset">
-                  <CodeXml size={15} strokeWidth={1.75} /> Source on GitHub <ExternalLink size={12} className="text-faint" />
-                </a>
-                <a href={`${MAKER.repo}/issues`} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-2 rounded-lg border border-line px-3 font-medium transition-colors hover:bg-inset">
-                  Report an issue or idea <ExternalLink size={12} className="text-faint" />
-                </a>
-              </div>
-              <div className="mt-8 border-t border-line pt-6">
-                <p className="text-sm text-muted">What's new</p>
-                <ul className="mt-3 space-y-2 text-sm">
-                  {CHANGELOG.slice(0, 4).map((c) => (
-                    <li key={c.text} className="flex gap-4">
-                      <span className="w-16 shrink-0 font-mono text-xs leading-5 text-faint">{c.date}</span>
-                      <span className="text-muted">{c.text}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </div>
-        </Reveal>
-      </section>
-
-      {/* 7. FAQ */}
-      <section className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-          <Reveal>
-            <SectionTitle eyebrow="FAQ" title="Common questions" />
-          </Reveal>
-          <div className="space-y-2">
-            {FAQ.map((f) => (
-              <Reveal key={f.q}>
-                <details className={`${CARD} group px-5 py-4 open:border-faint/40`}>
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium [&::-webkit-details-marker]:hidden">
-                    {f.q}
-                    <ChevronDown size={18} className="shrink-0 text-faint transition-transform duration-200 ease-out group-open:rotate-180" />
-                  </summary>
-                  <p className="mt-2 text-sm leading-6 text-muted">{f.a}</p>
-                </details>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 8. Final CTA */}
-      <section className="px-4 pb-16 sm:px-6">
-        <Reveal>
-          <div className={`${CARD} mx-auto flex max-w-6xl flex-col items-center gap-6 px-6 py-12 text-center sm:flex-row sm:px-12 sm:text-left`}>
-            <MascotFigure mood="celebrate" size={80} />
-            <div className="flex-1">
-              <h2 className="text-3xl font-medium tracking-[-0.02em]">Ready for your first green test?</h2>
-              <p className="mt-2 text-muted">Two Sum is the classic place to start. It takes about 10 minutes, and {MASCOT_NAME} will be right there.</p>
-            </div>
-            <a
-              href="#/problems/two-sum"
-              className="inline-flex h-12 items-center gap-2 rounded-lg bg-accent px-5 font-medium text-accent-fg shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] transition-[filter,transform] hover:brightness-105 active:scale-[0.98]"
-            >
-              Start with Two Sum <ArrowRight size={17} />
-            </a>
-          </div>
-        </Reveal>
-        <p className="mt-10 text-center text-sm text-faint">
-          Free, open source, made by one person ·{' '}
-          <a href={MAKER.repo} target="_blank" rel="noreferrer" className="transition-colors hover:text-fg">
-            GitHub
-          </a>
-        </p>
-      </section>
+      <AboutMaker />
+      <Faq />
+      <Closing startHref={startHref} next={next} />
     </div>
   );
 }
 
-const FAQ = [
-  { q: 'Is it free?', a: 'Yes, completely. There are no accounts, paywalls or ads.' },
-  { q: 'Do I need an account?', a: "No. Your code, notes and progress are saved in your browser's local storage. Clearing site data (or Settings → Reset all progress) wipes it." },
-  { q: 'Which language can I use?', a: 'JavaScript. Your code runs in a sandboxed Web Worker with a time limit, so an infinite loop shows "Time Limit Exceeded" instead of freezing the page.' },
-  {
-    q: 'How do hints work?',
-    a: `Each problem has three hints, from a gentle pointer to almost the full idea, then a worked solution. ${MASCOT_NAME} suggests one if you seem stuck, but you decide when to open them, and using hints never costs you points.`,
-  },
-  {
-    q: `Is ${MASCOT_NAME} or the coach review AI?`,
-    a: "No, and we'd rather be honest about it. The review is rule-based static analysis (loop nesting, data structures, style), and the error explanations are hand-written. Correctness is decided by the real test runner.",
-  },
-  { q: 'Can I turn the mascot off?', a: `Yes. Settings (the gear icon) has Chatty, Quiet and Off modes. Quiet shows a small badge instead of speech bubbles. You can also mute ${MASCOT_NAME} on a single problem, or untick "Let ${MASCOT_NAME} wander around" to keep it in one spot.` },
+/* ---------- 1. Hero: the pitch on the left, the product working on the right ---------- */
+
+function Hero({ startHref }) {
+  const { user, authError, signIn } = useCloud();
+  const [busy, setBusy] = useState(false);
+  const totalHints = PROBLEMS.reduce((n, p) => n + p.hints.length, 0);
+  const totalTests = PROBLEMS.reduce((n, p) => n + p.tests.length, 0);
+  const facts = [
+    [PROBLEMS.length, 'problems'],
+    [TOPICS.length, 'interview patterns'],
+    [totalTests, 'test cases'],
+    [totalHints, 'step-by-step hints'],
+    [VISUALIZERS.length, 'visualizers'],
+    [0, 'accounts needed'],
+  ];
+
+  return (
+    <section aria-labelledby="home-title" className="flex flex-1 flex-col">
+      <div className={`${WRAP} grid flex-1 items-center gap-12 pb-16 pt-12 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16 lg:py-10`}>
+        <div className="min-w-0">
+          <h1
+            id="home-title"
+            className="cc-enter text-4xl font-medium leading-[1.06] tracking-[-0.03em] text-balance sm:text-5xl xl:text-[3.5rem]"
+            style={enter(0)}
+          >
+            Practise coding interviews with real tests and a coach that nudges, not spoils
+          </h1>
+          <p className="cc-enter mt-6 max-w-xl text-lg leading-8 text-muted" style={enter(80)}>
+            Work through {PROBLEMS.length} JavaScript problems, check your code against real test cases and open hints one step at a time.
+            It's free, and everything runs in your browser.
+          </p>
+
+          <div className="cc-enter mt-9 flex flex-col gap-3 sm:flex-row" style={enter(160)}>
+            <a href={startHref} className={BTN_PRIMARY}>
+              Start practising <ArrowRight size={17} aria-hidden="true" className={ARROW} />
+            </a>
+            {user ? (
+              <a href="#/dashboard" className={BTN_SECONDARY}>
+                Open your dashboard
+              </a>
+            ) : (
+              <button
+                type="button"
+                className={BTN_SECONDARY}
+                disabled={busy}
+                onClick={() => {
+                  setBusy(true);
+                  signIn().finally(() => setBusy(false));
+                }}
+              >
+                {busy ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : <Github size={16} aria-hidden="true" />}
+                Sign in with GitHub
+              </button>
+            )}
+          </div>
+          <p className="cc-enter mt-4 max-w-md text-sm leading-6 text-muted" style={enter(200)}>
+            {user
+              ? 'You are signed in, so your progress is backed up and follows you to your other devices.'
+              : 'No account needed. Sign in only if you want your progress backed up and on your other devices.'}
+          </p>
+          <p role="status" className="mt-2 text-sm text-rose-700 empty:hidden dark:text-rose-400">
+            {authError}
+          </p>
+        </div>
+
+        <div className="cc-enter min-w-0" style={enter(240)}>
+          <HeroDemo />
+        </div>
+      </div>
+
+      {/* Plain facts, counted from the data */}
+      <div className="cc-enter border-t border-line" style={enter(320)}>
+        <dl className={`${WRAP} grid grid-cols-2 gap-x-6 gap-y-6 py-8 sm:grid-cols-3 lg:grid-cols-6`}>
+          {facts.map(([n, label]) => (
+            <div key={label} className="flex flex-col-reverse">
+              <dt className="mt-1 text-sm text-muted">{label}</dt>
+              <dd className="font-mono text-2xl tabular-nums text-fg sm:text-3xl">{n}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- 2. How it works: three steps, one problem followed all the way through ---------- */
+
+const EXAMPLE = PROBLEMS.find((p) => p.slug === 'valid-parentheses') ?? PROBLEMS[1];
+const PICKS = [PROBLEMS[0], EXAMPLE, PROBLEMS.find((p) => p.slug === 'contains-duplicate') ?? PROBLEMS[2]];
+
+function HowItWorks() {
+  const steps = [
+    {
+      title: 'Pick a problem',
+      text: `Browse ${PROBLEMS.length} problems by topic or difficulty, or take the problem of the day.`,
+      visual: <PickVisual />,
+    },
+    {
+      title: 'Write your code',
+      text: 'Write JavaScript in a real editor. Your code is saved as you type, so you can come back to it.',
+      visual: <CodeVisual />,
+    },
+    {
+      title: 'Run real tests, with hints',
+      text: `Run the samples, then submit against hidden tests. If you're stuck, ${MASCOT_NAME} offers a hint, one step at a time.`,
+      visual: <TestVisual />,
+    },
+  ];
+
+  return (
+    <section aria-labelledby="how-title" className="border-t border-line bg-panel">
+      <div className={`${WRAP} ${SECTION}`}>
+        <SectionTitle id="how-title" eyebrow="How it works" title="Three steps from a blank editor to passing tests">
+          Every problem works the same way, so you can spend your time on the thinking.
+        </SectionTitle>
+        <ol className="mt-14 grid gap-12 md:grid-cols-3 md:gap-8">
+          {steps.map((s, i) => (
+            <li key={s.title} className="flex flex-col">
+              <div className="flex items-center gap-4" aria-hidden="true">
+                <span className="grid size-9 shrink-0 place-items-center rounded-full border border-line bg-canvas font-mono text-sm text-fg">{i + 1}</span>
+                <span className="hidden h-px flex-1 bg-line md:block" />
+              </div>
+              <h3 className="mt-5 text-lg font-medium">
+                <span className="sr-only">Step {i + 1}: </span>
+                {s.title}
+              </h3>
+              <p className="mt-2 leading-7 text-muted">{s.text}</p>
+              <div className="mt-6 flex-1">{s.visual}</div>
+              {i === 0 && (
+                <a href="#/problems" className={`group mt-4 inline-flex min-h-11 w-fit items-center gap-1.5 font-medium text-accent-ink ${FOCUS}`}>
+                  <span className={TEXT_LINK}>See all {PROBLEMS.length} problems</span>
+                  <ArrowRight size={15} aria-hidden="true" className={ARROW} />
+                </a>
+              )}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+const VISUAL = 'h-full rounded-xl border border-line bg-canvas p-4 text-sm';
+
+function PickVisual() {
+  return (
+    <ul className={`${VISUAL} space-y-1`} aria-hidden="true">
+      {PICKS.map((p) => (
+        <li
+          key={p.id}
+          className={`flex items-center justify-between gap-3 rounded-lg px-3 py-2 ${p === EXAMPLE ? 'bg-panel ring-1 ring-line' : 'text-muted'}`}
+        >
+          <span className="truncate">{p.title}</span>
+          <DifficultyBadge difficulty={p.difficulty} plain className="shrink-0 text-xs" />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function CodeVisual() {
+  return (
+    <pre className={`${VISUAL} overflow-hidden font-mono leading-6 text-muted`} aria-hidden="true">
+      <span className="text-fg">function</span> {EXAMPLE.functionName}(s) {'{\n'}
+      {'  const stack = [];\n'}
+      {'  for (const ch of s) {\n'}
+      {'    '}
+      <span className="cc-caret" />
+      {'\n  }\n}'}
+    </pre>
+  );
+}
+
+function TestVisual() {
+  const cases = EXAMPLE.tests.slice(0, 3);
+  return (
+    <div className={`${VISUAL} font-mono`} aria-hidden="true">
+      <ul className="space-y-1.5">
+        {cases.map((t, i) => {
+          const ok = i < 2;
+          return (
+            <li key={i} className="flex items-center gap-2 text-muted">
+              {ok ? (
+                <CircleCheck size={14} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
+              ) : (
+                <CircleX size={14} className="shrink-0 text-rose-600 dark:text-rose-400" />
+              )}
+              <span className="truncate">
+                {EXAMPLE.functionName}({JSON.stringify(t.args[0])}) → {String(t.expected)}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-3 flex gap-2 border-t border-line pt-3 font-sans leading-6 text-fg">
+        <Lightbulb size={15} className="mt-1 shrink-0 text-accent-ink" />
+        <span>
+          <span className="text-muted">Hint 1 of {EXAMPLE.hints.length}.</span> {EXAMPLE.hints[0]}
+        </span>
+      </p>
+    </div>
+  );
+}
+
+/* ---------- 3. Features beyond the editor ---------- */
+
+function Features() {
+  return (
+    <section aria-labelledby="features-title" className="border-t border-line">
+      <div className={`${WRAP} ${SECTION}`}>
+        <SectionTitle id="features-title" eyebrow="Features" title="Visualizers, progress and spaced reviews">
+          Tools for the rest of your preparation: see how an algorithm works, watch your practice add up and keep patterns fresh.
+        </SectionTitle>
+        <div className="mt-14 grid gap-4 md:grid-cols-3">
+          <a href="#/visualize/sorting" className={`${LINK_CARD} p-6 md:col-span-2`}>
+            <Tag icon={ChartColumn}>Visualizers</Tag>
+            <h3 className="mt-3 text-xl font-medium">Watch algorithms think</h3>
+            <p className="mt-1.5 max-w-xl leading-7 text-muted">
+              Step through every comparison and swap of 6 sorting algorithms, binary search, stacks, queues and binary search trees.
+            </p>
+            <SortFrame />
+            <span className="mt-6 inline-flex items-center gap-1.5 font-medium text-accent-ink">
+              Open the visualizer <ArrowRight size={15} aria-hidden="true" className={ARROW} />
+            </span>
+          </a>
+          <a href="#/dashboard" className={`${LINK_CARD} flex flex-col p-6`}>
+            <Tag icon={Flame}>Progress</Tag>
+            <h3 className="mt-3 text-xl font-medium">See your effort add up</h3>
+            <p className="mt-1.5 leading-7 text-muted">Streaks, weekly goals, badges and a heatmap of the days you practised.</p>
+            <MiniHeatmap />
+            <span className="mt-6 inline-flex items-center gap-1.5 font-medium text-accent-ink">
+              Open the dashboard <ArrowRight size={15} aria-hidden="true" className={ARROW} />
+            </span>
+          </a>
+          <div className={`${CARD} p-6`}>
+            <Tag icon={Repeat}>Spaced repetition</Tag>
+            <h3 className="mt-3 text-xl font-medium">Review problems before you forget them</h3>
+            <p className="mt-1.5 max-w-xl leading-7 text-muted">
+              Solved problems come back for review after 1, 3, 7, 14, 30 and 60 days, the spacing memory research says helps things stick.
+            </p>
+            <ol className="mt-6 flex flex-wrap items-center gap-2 font-mono text-sm" aria-label="Review schedule">
+              {REVIEW_STEPS.map((s, i) => (
+                <li key={s} className="flex items-center gap-2">
+                  <span className={`rounded-md px-2.5 py-1.5 ${i === 0 ? 'bg-fg text-canvas' : 'bg-inset text-muted'}`}>{s}</span>
+                  {i < REVIEW_STEPS.length - 1 && <ArrowRight size={12} aria-hidden="true" className="text-faint" />}
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div className={`${CARD} p-6 md:col-span-2`}>
+            <Tag icon={ScanSearch}>Coach review</Tag>
+            <h3 className="mt-3 text-xl font-medium">Feedback beyond pass or fail</h3>
+            <p className="mt-1.5 leading-7 text-muted">After you submit, a review looks at complexity, data structures and style.</p>
+            <ul className="mt-5 divide-y divide-line rounded-lg border border-line text-sm">
+              {REVIEW_SAMPLE.map(({ icon: Icon, tone, title, text }) => (
+                <li key={title} className="flex gap-3 p-3.5">
+                  <Icon size={16} strokeWidth={1.75} aria-hidden="true" className={`mt-0.5 shrink-0 ${tone}`} />
+                  <span>
+                    <span className="font-medium text-fg">{title}</span>
+                    <span className="text-muted"> · {text}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const REVIEW_STEPS = ['solve', ...REVIEW_INTERVALS.map((d) => `+${d}d`)];
+
+// Real findings the review can produce (src/lib/review.js), one of each tone.
+const REVIEW_SAMPLE = [
+  { icon: CircleCheck, tone: 'text-emerald-600 dark:text-emerald-400', title: 'Hash-based lookup', text: 'a Map or Set gives O(1) average membership checks.' },
+  { icon: TriangleAlert, tone: 'text-yellow-600 dark:text-yellow-400', title: 'Linear operation inside a loop', text: 'includes() scans the whole array each time. Consider a Set.' },
+  { icon: Info, tone: 'text-muted', title: 'Loose equality', text: 'use === instead of == to avoid type-coercion surprises.' },
 ];
 
 function Tag({ icon: Icon, children }) {
   return (
     <span className="inline-flex items-center gap-1.5 text-sm text-muted">
-      <Icon size={15} strokeWidth={1.75} /> {children}
+      <Icon size={15} strokeWidth={1.75} aria-hidden="true" /> {children}
     </span>
   );
 }
@@ -354,30 +392,32 @@ function SortFrame() {
   const { state } = useProgress();
   const dark = state.settings.theme === 'dark';
   return (
-    <figure className="mt-6" aria-hidden="true">
+    <div className="mt-6" aria-hidden="true">
       <div className="flex h-28 items-end gap-1.5 border-b border-line">
         {FRAME.map(([h, s], i) => (
           <div key={i} className="flex-1 rounded-t-[4px]" style={{ height: `${h}%`, background: STATE_COLORS[s][dark ? 'dark' : 'light'] }} />
         ))}
       </div>
-      <figcaption className="mt-2 flex flex-wrap gap-x-4 font-mono text-xs text-faint">
+      <div className="mt-2 flex flex-wrap gap-x-4 font-mono text-xs text-muted">
         <span>Bubble sort · pass 4</span>
         <span>comparing 62 and 30</span>
-      </figcaption>
-    </figure>
+      </div>
+    </div>
   );
 }
 
 function MiniHeatmap() {
   return (
     <div className="mt-6 grid grid-cols-[repeat(12,minmax(0,1fr))] gap-1" aria-hidden="true">
-      {Array.from({ length: 60 }, (_, i) => {
+      {Array.from({ length: 48 }, (_, i) => {
         const v = [0, 1, 0, 2, 3, 0, 1, 4, 2, 0, 1, 3][(i * 5 + (i >> 2)) % 12];
         return <span key={i} className={`aspect-square rounded-[3px] ${['bg-inset', 'bg-accent/25', 'bg-accent/45', 'bg-accent/70', 'bg-accent'][v]}`} />;
       })}
     </div>
   );
 }
+
+/* ---------- 4. Meet Brackets ---------- */
 
 function MeetMascot() {
   const { state, updateSettings } = useProgress();
@@ -389,20 +429,18 @@ function MeetMascot() {
     ['celebrate', 'All tests pass'],
   ];
   return (
-    <section className="overflow-x-clip border-y border-line bg-panel py-24">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+    <section aria-labelledby="mascot-title" className="border-t border-line bg-panel">
+      <div className={`${WRAP} ${SECTION}`}>
         <div className="relative">
           <Greeter />
-          <Reveal>
-            <SectionTitle eyebrow="Your coach" title={`Meet ${MASCOT_NAME}`}>
-              Our logo, come to life. {MASCOT_NAME} keeps you company in every exercise like a calm pair-programmer: it
-              heads back to its spot while you code, and it's there when you're stuck.
-            </SectionTitle>
-          </Reveal>
+          <SectionTitle id="mascot-title" eyebrow="Your coach" title={`Meet ${MASCOT_NAME}`}>
+            Our logo, come to life. {MASCOT_NAME} keeps you company in every exercise like a pair-programmer at your side: it heads back to its spot
+            while you code, and it's there when you're stuck.
+          </SectionTitle>
         </div>
 
-        <div className="mt-12 grid items-center gap-10 lg:grid-cols-2">
-          <Reveal>
+        <div className="mt-14 grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+          <div>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-2">
               {moods.map(([m, label]) => (
                 <div key={m} className="flex flex-col items-center rounded-2xl border border-line bg-canvas p-5 text-center">
@@ -411,19 +449,7 @@ function MeetMascot() {
                 </div>
               ))}
             </div>
-          </Reveal>
-
-          <Reveal delay={50}>
-            <div className="space-y-3 rounded-2xl border border-line bg-canvas p-5">
-              <ChatRow who="you" text="Run → Wrong Answer (2/3 passing)" />
-              <ChatRow who="you" text="Run → Wrong Answer (2/3 passing)" />
-              <ChatRow who="mascot" mood="wave" text="Two runs without a pass. Want a nudge? Hint 1 is a gentle one." actions={['Show hint', 'Not now']} />
-              <ChatRow who="you" text="Run → Runtime Error" />
-              <ChatRow who="mascot" mood="concerned" text="You read .next from null. Often that's the edge of a list. Check line 6." />
-              <ChatRow who="you" text="Submit → Accepted" />
-              <ChatRow who="mascot" mood="celebrate" text="Accepted with 1 hint. Using hints well is a skill too." />
-            </div>
-            <ul className="mt-6 space-y-2.5 text-sm text-muted">
+            <ul className="mt-8 space-y-2.5 text-muted">
               {[
                 "Never interrupts while you're typing, or in your first two minutes.",
                 'Offers hints in levels, and never the answer unless you ask.',
@@ -431,13 +457,15 @@ function MeetMascot() {
                 'Wanders around while you think. Pick it up, toss it, or tell it to stay put.',
               ].map((t) => (
                 <li key={t} className="flex gap-2.5">
-                  <Check size={16} strokeWidth={1.75} className="mt-0.5 shrink-0 text-faint" /> {t}
+                  <Check size={16} strokeWidth={1.75} aria-hidden="true" className="mt-1 shrink-0 text-accent-ink" /> {t}
                 </li>
               ))}
             </ul>
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <span className="text-sm text-muted">{MASCOT_NAME} mode</span>
-              <div className="flex rounded-lg bg-inset p-0.5" role="group" aria-label={`${MASCOT_NAME} mode`}>
+              <span className="text-sm text-muted" id="mascot-mode-label">
+                {MASCOT_NAME} mode
+              </span>
+              <div className="flex rounded-lg bg-inset p-1" role="group" aria-labelledby="mascot-mode-label">
                 {[
                   ['chatty', 'Chatty'],
                   ['quiet', 'Quiet'],
@@ -445,9 +473,10 @@ function MeetMascot() {
                 ].map(([v, l]) => (
                   <button
                     key={v}
+                    type="button"
                     onClick={() => updateSettings({ mascotMode: v })}
                     aria-pressed={mode === v}
-                    className={`h-8 rounded-md px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-accent ${
+                    className={`h-10 rounded-md px-4 text-sm font-medium transition-colors ${FOCUS} ${
                       mode === v ? 'bg-panel text-fg shadow-[0_1px_2px_rgba(0,0,0,0.08)] ring-1 ring-line' : 'text-muted hover:text-fg'
                     }`}
                   >
@@ -456,7 +485,16 @@ function MeetMascot() {
                 ))}
               </div>
             </div>
-          </Reveal>
+          </div>
+          <div className="space-y-3 rounded-2xl border border-line bg-canvas p-5">
+            <ChatRow who="you" text="Run → Wrong Answer (2/3 passing)" />
+            <ChatRow who="you" text="Run → Wrong Answer (2/3 passing)" />
+            <ChatRow who="mascot" mood="wave" text="Two runs without a pass. Want a nudge? Hint 1 is a gentle one." actions={['Show hint', 'Not now']} />
+            <ChatRow who="you" text="Run → Runtime Error" />
+            <ChatRow who="mascot" mood="concerned" text="You read .next from null. Often that's the edge of a list. Check line 6." />
+            <ChatRow who="you" text="Submit → Accepted" />
+            <ChatRow who="mascot" mood="celebrate" text="Accepted with 1 hint. Using hints well is a skill too." />
+          </div>
         </div>
       </div>
     </section>
@@ -558,13 +596,13 @@ function Greeter() {
     <div
       ref={ref}
       style={shown ? { animation: ENTRANCES[entrance].animation } : undefined}
-      className={`relative z-10 mx-auto mb-6 flex w-fit items-center gap-3 lg:absolute lg:top-0 lg:right-8 lg:mb-0 ${shown ? '' : 'invisible'}`}
+      className={`relative z-10 mx-auto mb-6 flex w-fit items-center gap-3 lg:absolute lg:top-0 lg:right-0 lg:mb-0 ${shown ? '' : 'invisible'}`}
     >
       <button
         type="button"
         onClick={onClick}
         aria-label={`Say hi to ${MASCOT_NAME}`}
-        className="shrink-0 rounded-2xl outline-none transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-accent"
+        className={`shrink-0 rounded-2xl transition-transform hover:scale-105 motion-reduce:transform-none ${FOCUS}`}
       >
         <span key={bounce} className={`block ${bounce && !reduced ? 'animate-[cc-hop_0.5s_ease-out]' : ''}`}>
           <MascotFigure mood={mood} size={wide ? 84 : 64} walking={phase === 'walk' && entrance === 'side'} />
@@ -590,7 +628,7 @@ function ChatRow({ who, text, mood, actions }) {
   if (who === 'you') {
     return (
       <div className="flex justify-end">
-        <span className="rounded-lg bg-inset px-3 py-1.5 font-mono text-xs text-muted">{text}</span>
+        <span className="rounded-lg bg-inset px-3 py-1.5 font-mono text-[13px] text-muted">{text}</span>
       </div>
     );
   }
@@ -600,7 +638,7 @@ function ChatRow({ who, text, mood, actions }) {
       <div className="rounded-2xl rounded-bl-sm border border-line bg-panel px-3 py-2 text-sm">
         {text}
         {actions && (
-          <div className="mt-2 flex gap-1.5">
+          <div className="mt-2 flex gap-1.5" aria-hidden="true">
             <span className="rounded-md bg-accent px-2 py-0.5 text-xs font-medium text-accent-fg">{actions[0]}</span>
             <span className="rounded-md px-2 py-0.5 text-xs text-muted">{actions[1]}</span>
           </div>
@@ -610,15 +648,165 @@ function ChatRow({ who, text, mood, actions }) {
   );
 }
 
-function WelcomeBack({ state, stats }) {
-  const next = upNext(state, stats);
+/* ---------- 5. About the maker ---------- */
+
+function AboutMaker() {
+  return (
+    <section aria-labelledby="maker-title" className="border-t border-line">
+      <div className={`${WRAP} ${SECTION} grid gap-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-16`}>
+        <div>
+          <p className="text-sm font-medium text-accent-ink">About the maker</p>
+          <div className="mt-5 flex items-center gap-4">
+            <div className="grid size-14 shrink-0 place-items-center rounded-2xl bg-inset font-mono text-lg text-fg ring-1 ring-inset ring-line" aria-hidden="true">
+              {MAKER.initials}
+            </div>
+            <div>
+              <h2 id="maker-title" className="text-2xl font-medium tracking-[-0.01em]">
+                {MAKER.name}
+              </h2>
+              <p className="text-sm text-muted">{MAKER.role}</p>
+            </div>
+          </div>
+          <div className="mt-6 max-w-2xl space-y-4 text-lg leading-8 text-fg/90">
+            {MAKER.bio.map((p) => (
+              <p key={p}>{p}</p>
+            ))}
+          </div>
+          <p className="mt-5 max-w-2xl text-muted">
+            Built with React, Tailwind CSS and CodeMirror. Everything runs in your browser, and your progress stays on your device unless you sign in to
+            back it up.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a href={MAKER.repo} target="_blank" rel="noreferrer" className={BTN_SMALL}>
+              <CodeXml size={15} strokeWidth={1.75} aria-hidden="true" /> See the source on GitHub
+              <ExternalLink size={12} aria-hidden="true" className="text-muted" />
+              <span className="sr-only">(opens in a new tab)</span>
+            </a>
+            <a href={`${MAKER.repo}/issues`} target="_blank" rel="noreferrer" className={BTN_SMALL}>
+              Report an issue or idea <ExternalLink size={12} aria-hidden="true" className="text-muted" />
+              <span className="sr-only">(opens in a new tab)</span>
+            </a>
+          </div>
+        </div>
+
+        <div className="lg:border-l lg:border-line lg:pl-12">
+          <h3 className="text-sm font-medium text-accent-ink">What's new</h3>
+          <ul className="mt-5 space-y-4">
+            {CHANGELOG.slice(0, 5).map((c) => (
+              <li key={c.text} className="flex gap-4">
+                <span className="w-16 shrink-0 pt-0.5 font-mono text-sm leading-6 text-muted">{c.date}</span>
+                <span className="leading-7 text-fg/90">{c.text}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- 6. Questions ---------- */
+
+const FAQ = [
+  { q: 'Is it free?', a: 'Yes, completely. There are no paywalls or ads.' },
+  {
+    q: 'Do I need an account?',
+    a: "No. Your code, notes and progress are saved in your browser's local storage. Clearing site data (or Settings → Reset all progress) wipes it.",
+  },
+  {
+    q: 'What does signing in with GitHub do?',
+    a: 'It backs up your progress and keeps it in step on every device you sign in on. It is optional, and you can sign out at any time in Settings.',
+  },
+  {
+    q: 'Which language can I use?',
+    a: 'JavaScript. Your code runs in a sandboxed Web Worker with a time limit, so an infinite loop shows "Time Limit Exceeded" instead of freezing the page.',
+  },
+  {
+    q: 'How do hints work?',
+    a: `Each problem has three hints, from a gentle pointer to almost the full idea, then a worked solution. ${MASCOT_NAME} suggests one if you seem stuck, but you decide when to open them, and using hints never costs you points.`,
+  },
+  {
+    q: `Is ${MASCOT_NAME} or the coach review AI?`,
+    a: "No. The review is rule-based static analysis (loop nesting, data structures, style), and the error explanations are hand-written. Correctness is decided by the real test runner.",
+  },
+  {
+    q: 'Can I turn the mascot off?',
+    a: `Yes. Settings (the gear icon) has Chatty, Quiet and Off modes. Quiet shows a small badge instead of speech bubbles. You can also mute ${MASCOT_NAME} on a single problem, or untick "Let ${MASCOT_NAME} wander around" to keep it in one spot.`,
+  },
+];
+
+function Faq() {
+  return (
+    <section aria-labelledby="faq-title" className="border-t border-line">
+      <div className={`${WRAP} ${SECTION} grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16`}>
+        <SectionTitle id="faq-title" eyebrow="FAQ" title="Common questions">
+          Short answers about cost, accounts, hints and {MASCOT_NAME}.
+        </SectionTitle>
+        <div className="divide-y divide-line border-y border-line">
+          {FAQ.map((f) => (
+            <details key={f.q} className="group">
+              <summary
+                className={`flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-sm py-4 font-medium transition-colors hover:text-accent-ink [&::-webkit-details-marker]:hidden ${FOCUS}`}
+              >
+                {f.q}
+                <ChevronDown
+                  size={18}
+                  aria-hidden="true"
+                  className="shrink-0 text-muted transition-transform duration-200 ease-out group-open:rotate-180 motion-reduce:transition-none"
+                />
+              </summary>
+              <p className="max-w-2xl pb-5 leading-7 text-muted">{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- 7. Closing call to action ---------- */
+
+function Closing({ startHref, next }) {
+  return (
+    <section aria-labelledby="closing-title" className="border-t border-line bg-panel">
+      <div className={`${WRAP} ${SECTION} flex flex-col items-start gap-8 sm:flex-row sm:items-center`}>
+        <MascotFigure mood="celebrate" size={80} className="shrink-0" />
+        <div className="flex-1">
+          <h2 id="closing-title" className="text-3xl font-medium tracking-[-0.02em] text-balance sm:text-4xl">
+            {next ? 'Ready for your next passing test?' : 'Ready for your first passing test?'}
+          </h2>
+          <p className="mt-3 max-w-xl text-lg leading-8 text-muted">
+            {next
+              ? `${next.problem.title} is a good next step, and ${MASCOT_NAME} will be right there.`
+              : `Two Sum is the classic place to start. It takes about 10 minutes, and ${MASCOT_NAME} will be right there.`}
+          </p>
+        </div>
+        <a href={startHref} className={`${BTN_PRIMARY} w-full sm:w-auto`}>
+          Start practising <ArrowRight size={17} aria-hidden="true" className={ARROW} />
+        </a>
+      </div>
+      <div className="border-t border-line">
+        <p className={`${WRAP} py-8 text-sm text-muted`}>
+          Free, open source, made by one person ·{' '}
+          <a href={MAKER.repo} target="_blank" rel="noreferrer" className={`${TEXT_LINK} hover:text-fg`}>
+            CodeCoach on GitHub<span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        </p>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Returning visitors: a slim progress bar above the hero ---------- */
+
+function WelcomeBack({ stats, next }) {
   const n = stats.dueReviews.length;
   return (
     <div className="border-b border-line bg-panel">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3 text-sm sm:px-6">
+      <div className={`${WRAP} flex flex-wrap items-center gap-x-5 gap-y-3 py-3 text-sm`}>
         <MascotFigure mood="wave" size={32} />
         <span className="flex items-center gap-1.5 text-muted">
-          <Flame size={14} strokeWidth={1.75} className="text-accent-ink" />
+          <Flame size={14} strokeWidth={1.75} aria-hidden="true" className="text-accent-ink" />
           <span>
             <span className="font-mono tabular-nums text-fg">{stats.streaks.current}</span>-day streak
           </span>
@@ -634,14 +822,14 @@ function WelcomeBack({ state, stats }) {
             <span className="font-mono tabular-nums text-fg">{n}</span> review{n === 1 ? '' : 's'} due
           </span>
         )}
-        <span className="ml-auto flex flex-wrap gap-2">
+        <span className="flex flex-wrap gap-2 sm:ml-auto">
           <a
             href={problemHref(next.problem)}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-accent px-3 text-sm font-medium text-accent-fg transition-[filter] hover:brightness-105"
+            className={`group inline-flex h-10 items-center gap-1.5 rounded-lg border border-line px-3.5 text-sm font-medium hover:bg-inset ${PRESS} ${FOCUS}`}
           >
-            {next.cta}: {next.problem.title} <ArrowRight size={14} />
+            {next.cta}: {next.problem.title} <ArrowRight size={14} aria-hidden="true" className={ARROW} />
           </a>
-          <a href="#/dashboard" className="inline-flex h-8 items-center rounded-lg border border-line px-3 text-sm font-medium transition-colors hover:bg-inset">
+          <a href="#/dashboard" className={`inline-flex h-10 items-center rounded-lg px-3.5 text-sm font-medium text-muted hover:bg-inset hover:text-fg ${PRESS} ${FOCUS}`}>
             Dashboard
           </a>
         </span>
