@@ -46,3 +46,6 @@ build/
 
 # Vite cache
 .vite/
+
+# Design tool history and gate logs (taste-skill)
+.taste-skill/
