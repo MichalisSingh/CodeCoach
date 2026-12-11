@@ -172,7 +172,7 @@ function HowItWorks() {
   ];
 
   return (
-    <section aria-labelledby="how-title" className="bg-panel">
+    <section aria-labelledby="how-title" className="bg-band">
       <div className={`${WRAP} ${SECTION}`}>
         <SectionTitle id="how-title" title="Three steps from a blank editor to passing tests">
           Every problem works the same way, so you can spend your time on the thinking.
@@ -405,7 +405,7 @@ function MeetMascot() {
     ['celebrate', 'All tests pass'],
   ];
   return (
-    <section aria-labelledby="mascot-title" className="bg-panel">
+    <section aria-labelledby="mascot-title" className="bg-band">
       <div className={`${WRAP} ${SECTION}`}>
         <div className="relative">
           <Greeter />
@@ -441,7 +441,7 @@ function MeetMascot() {
               <span className="text-sm text-muted" id="mascot-mode-label">
                 {MASCOT_NAME} mode
               </span>
-              <div className="flex rounded-lg bg-inset p-1" role="group" aria-labelledby="mascot-mode-label">
+              <div className="flex rounded-lg bg-canvas p-1" role="group" aria-labelledby="mascot-mode-label">
                 {[
                   ['chatty', 'Chatty'],
                   ['quiet', 'Quiet'],
@@ -714,7 +714,7 @@ const FAQ = [
 
 function Faq() {
   return (
-    <section aria-labelledby="faq-title">
+    <section aria-labelledby="faq-title" className="bg-band">
       <div className={`${WRAP} ${SECTION} grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16`}>
         <SectionTitle id="faq-title" title={`Questions about cost, accounts, hints and ${MASCOT_NAME}`} />
         <div className="divide-y divide-line border-y border-line">
@@ -743,7 +743,7 @@ function Faq() {
 
 function Closing({ startHref, next }) {
   return (
-    <section aria-labelledby="closing-title" className="bg-panel">
+    <section aria-labelledby="closing-title">
       <div className={`${WRAP} ${SECTION} flex flex-col items-start gap-8 sm:flex-row sm:items-center`}>
         <span className="cc-still shrink-0">
           <MascotFigure mood="celebrate" size={80} />
