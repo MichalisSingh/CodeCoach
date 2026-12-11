@@ -9,10 +9,8 @@ import {
   CodeXml,
   ExternalLink,
   Flame,
-  Github,
   Info,
   Lightbulb,
-  LoaderCircle,
   Repeat,
   ScanSearch,
   TriangleAlert,
@@ -87,17 +85,12 @@ export function Home() {
 /* ---------- 1. Hero: the pitch on the left, the product working on the right ---------- */
 
 function Hero({ startHref }) {
-  const { user, authError, signIn } = useCloud();
-  const [busy, setBusy] = useState(false);
-  const totalHints = PROBLEMS.reduce((n, p) => n + p.hints.length, 0);
-  const totalTests = PROBLEMS.reduce((n, p) => n + p.tests.length, 0);
+  const { user, authError } = useCloud();
+  // Three facts, counted from the data. "No account" is said in the note under the buttons.
   const facts = [
-    [PROBLEMS.length, 'problems'],
+    [PROBLEMS.length, 'JavaScript problems'],
     [TOPICS.length, 'interview patterns'],
-    [totalTests, 'test cases'],
-    [totalHints, 'step-by-step hints'],
-    [VISUALIZERS.length, 'visualizers'],
-    [0, 'accounts needed'],
+    [VISUALIZERS.length, 'algorithm visualizers'],
   ];
 
   return (
@@ -106,43 +99,28 @@ function Hero({ startHref }) {
         <div className="min-w-0">
           <h1
             id="home-title"
-            className="cc-enter text-4xl font-medium leading-[1.06] tracking-[-0.03em] text-balance sm:text-5xl xl:text-[3.5rem]"
+            className="cc-enter text-[2.75rem] font-medium leading-[1.02] tracking-[-0.035em] text-balance sm:text-6xl xl:text-[4rem]"
             style={enter(0)}
           >
-            Practise coding interviews with real tests and a coach that nudges, not spoils
+            Practise coding interviews with real tests
           </h1>
           <p className="cc-enter mt-6 max-w-xl text-lg leading-8 text-muted" style={enter(80)}>
-            Work through {PROBLEMS.length} JavaScript problems, check your code against real test cases and open hints one step at a time.
-            It's free, and everything runs in your browser.
+            Work through {PROBLEMS.length} JavaScript problems and check every answer against real test cases. Stuck? {MASCOT_NAME} gives you a hint, not
+            the solution. It's free, and everything runs in your browser.
           </p>
 
           <div className="cc-enter mt-9 flex flex-col gap-3 sm:flex-row" style={enter(160)}>
             <a href={startHref} className={BTN_PRIMARY}>
               Start practising <ArrowRight size={17} aria-hidden="true" className={ARROW} />
             </a>
-            {user ? (
-              <a href="#/dashboard" className={BTN_SECONDARY}>
-                Open your dashboard
-              </a>
-            ) : (
-              <button
-                type="button"
-                className={BTN_SECONDARY}
-                disabled={busy}
-                onClick={() => {
-                  setBusy(true);
-                  signIn().finally(() => setBusy(false));
-                }}
-              >
-                {busy ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : <Github size={16} aria-hidden="true" />}
-                Sign in with GitHub
-              </button>
-            )}
+            <a href="#/problems" className={BTN_SECONDARY}>
+              Browse all {PROBLEMS.length} problems
+            </a>
           </div>
           <p className="cc-enter mt-4 max-w-md text-sm leading-6 text-muted" style={enter(200)}>
             {user
               ? 'You are signed in, so your progress is backed up and follows you to your other devices.'
-              : 'No account needed. Sign in only if you want your progress backed up and on your other devices.'}
+              : 'No account needed. To back up your progress across devices, sign in with GitHub in Settings.'}
           </p>
           <p role="status" className="mt-2 text-sm text-rose-700 empty:hidden dark:text-rose-400">
             {authError}
@@ -156,7 +134,7 @@ function Hero({ startHref }) {
 
       {/* Plain facts, counted from the data */}
       <div className="cc-enter" style={enter(320)}>
-        <dl className={`${WRAP} grid grid-cols-2 gap-x-6 gap-y-6 py-8 sm:grid-cols-3 lg:grid-cols-6`}>
+        <dl className={`${WRAP} grid grid-cols-3 gap-x-6 py-8`}>
           {facts.map(([n, label]) => (
             <div key={label} className="flex flex-col-reverse">
               <dt className="mt-1 text-sm text-muted">{label}</dt>
