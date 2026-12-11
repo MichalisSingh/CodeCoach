@@ -75,7 +75,11 @@ function Shell() {
   return (
     <div className="flex h-dvh flex-col">
       <Navbar route={route} />
-      <main id="main" tabIndex={-1} className={`min-h-0 flex-1 outline-none ${fullHeight ? 'overflow-hidden' : 'overflow-y-auto'}`}>
+      {/* `relative` makes <main> the containing block for absolutely positioned
+          descendants (e.g. Tailwind's sr-only spans). Without it they resolve against
+          the page, escape <main>'s scroll box and make the whole document scroll past
+          the last section into empty space. */}
+      <main id="main" tabIndex={-1} className={`relative min-h-0 flex-1 outline-none ${fullHeight ? 'overflow-hidden' : 'overflow-y-auto'}`}>
         <ErrorBoundary key={route.name + (route.slug ?? route.id ?? '')}>
           <Suspense fallback={<PageLoader />}>{page}</Suspense>
         </ErrorBoundary>
