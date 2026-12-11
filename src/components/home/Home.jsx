@@ -49,11 +49,10 @@ const TEXT_LINK = `rounded-sm bg-[linear-gradient(currentColor,currentColor)] bg
 
 const enter = (ms) => ({ '--enter-delay': `${ms}ms` });
 
-function SectionTitle({ id, eyebrow, title, children }) {
+function SectionTitle({ id, title, children }) {
   return (
     <div className="max-w-2xl">
-      <p className="text-sm font-medium text-accent-ink">{eyebrow}</p>
-      <h2 id={id} className="mt-3 text-3xl font-medium leading-tight tracking-[-0.02em] text-balance sm:text-4xl">
+      <h2 id={id} className="text-3xl font-medium leading-tight tracking-[-0.02em] text-balance sm:text-4xl">
         {title}
       </h2>
       {children && <p className="mt-4 text-lg leading-8 text-muted">{children}</p>}
@@ -156,7 +155,7 @@ function Hero({ startHref }) {
       </div>
 
       {/* Plain facts, counted from the data */}
-      <div className="cc-enter border-t border-line" style={enter(320)}>
+      <div className="cc-enter" style={enter(320)}>
         <dl className={`${WRAP} grid grid-cols-2 gap-x-6 gap-y-6 py-8 sm:grid-cols-3 lg:grid-cols-6`}>
           {facts.map(([n, label]) => (
             <div key={label} className="flex flex-col-reverse">
@@ -195,18 +194,17 @@ function HowItWorks() {
   ];
 
   return (
-    <section aria-labelledby="how-title" className="border-t border-line bg-panel">
+    <section aria-labelledby="how-title" className="bg-panel">
       <div className={`${WRAP} ${SECTION}`}>
-        <SectionTitle id="how-title" eyebrow="How it works" title="Three steps from a blank editor to passing tests">
+        <SectionTitle id="how-title" title="Three steps from a blank editor to passing tests">
           Every problem works the same way, so you can spend your time on the thinking.
         </SectionTitle>
         <ol className="mt-14 grid gap-12 md:grid-cols-3 md:gap-8">
           {steps.map((s, i) => (
             <li key={s.title} className="flex flex-col">
-              <div className="flex items-center gap-4" aria-hidden="true">
-                <span className="grid size-9 shrink-0 place-items-center rounded-full border border-line bg-canvas font-mono text-sm text-fg">{i + 1}</span>
-                <span className="hidden h-px flex-1 bg-line md:block" />
-              </div>
+              <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full border border-line bg-canvas font-mono text-sm text-fg">
+                {i + 1}
+              </span>
               <h3 className="mt-5 text-lg font-medium">
                 <span className="sr-only">Step {i + 1}: </span>
                 {s.title}
@@ -252,7 +250,7 @@ function CodeVisual() {
       {'  const stack = [];\n'}
       {'  for (const ch of s) {\n'}
       {'    '}
-      <span className="cc-caret" />
+      <span className="cc-caret cc-caret--still" />
       {'\n  }\n}'}
     </pre>
   );
@@ -293,9 +291,9 @@ function TestVisual() {
 
 function Features() {
   return (
-    <section aria-labelledby="features-title" className="border-t border-line">
+    <section aria-labelledby="features-title">
       <div className={`${WRAP} ${SECTION}`}>
-        <SectionTitle id="features-title" eyebrow="Features" title="Visualizers, progress and spaced reviews">
+        <SectionTitle id="features-title" title="Visualizers, progress and spaced reviews">
           Tools for the rest of your preparation: see how an algorithm works, watch your practice add up and keep patterns fresh.
         </SectionTitle>
         <div className="mt-14 grid gap-4 md:grid-cols-3">
@@ -429,11 +427,11 @@ function MeetMascot() {
     ['celebrate', 'All tests pass'],
   ];
   return (
-    <section aria-labelledby="mascot-title" className="border-t border-line bg-panel">
+    <section aria-labelledby="mascot-title" className="bg-panel">
       <div className={`${WRAP} ${SECTION}`}>
         <div className="relative">
           <Greeter />
-          <SectionTitle id="mascot-title" eyebrow="Your coach" title={`Meet ${MASCOT_NAME}`}>
+          <SectionTitle id="mascot-title" title={`Meet ${MASCOT_NAME}, your coach`}>
             Our logo, come to life. {MASCOT_NAME} keeps you company in every exercise like a pair-programmer at your side: it heads back to its spot
             while you code, and it's there when you're stuck.
           </SectionTitle>
@@ -443,7 +441,7 @@ function MeetMascot() {
           <div>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-2">
               {moods.map(([m, label]) => (
-                <div key={m} className="flex flex-col items-center rounded-2xl border border-line bg-canvas p-5 text-center">
+                <div key={m} className="cc-still flex flex-col items-center rounded-2xl border border-line bg-canvas p-5 text-center">
                   <MascotFigure mood={m} size={72} />
                   <span className="mt-3 text-sm text-muted">{label}</span>
                 </div>
@@ -602,7 +600,7 @@ function Greeter() {
         type="button"
         onClick={onClick}
         aria-label={`Say hi to ${MASCOT_NAME}`}
-        className={`shrink-0 rounded-2xl transition-transform hover:scale-105 motion-reduce:transform-none ${FOCUS}`}
+        className={`shrink-0 rounded-2xl transition-transform hover:scale-105 motion-reduce:transform-none ${phase === 'rest' ? 'cc-still' : ''} ${FOCUS}`}
       >
         <span key={bounce} className={`block ${bounce && !reduced ? 'animate-[cc-hop_0.5s_ease-out]' : ''}`}>
           <MascotFigure mood={mood} size={wide ? 84 : 64} walking={phase === 'walk' && entrance === 'side'} />
@@ -634,7 +632,9 @@ function ChatRow({ who, text, mood, actions }) {
   }
   return (
     <div className="flex items-end gap-2">
-      <MascotFigure mood={mood} size={36} className="shrink-0" />
+      <span className="cc-still shrink-0">
+        <MascotFigure mood={mood} size={36} />
+      </span>
       <div className="rounded-2xl rounded-bl-sm border border-line bg-panel px-3 py-2 text-sm">
         {text}
         {actions && (
@@ -652,11 +652,10 @@ function ChatRow({ who, text, mood, actions }) {
 
 function AboutMaker() {
   return (
-    <section aria-labelledby="maker-title" className="border-t border-line">
+    <section aria-labelledby="maker-title">
       <div className={`${WRAP} ${SECTION} grid gap-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-16`}>
         <div>
-          <p className="text-sm font-medium text-accent-ink">About the maker</p>
-          <div className="mt-5 flex items-center gap-4">
+          <div className="flex items-center gap-4">
             <div className="grid size-14 shrink-0 place-items-center rounded-2xl bg-inset font-mono text-lg text-fg ring-1 ring-inset ring-line" aria-hidden="true">
               {MAKER.initials}
             </div>
@@ -689,8 +688,8 @@ function AboutMaker() {
           </div>
         </div>
 
-        <div className="lg:border-l lg:border-line lg:pl-12">
-          <h3 className="text-sm font-medium text-accent-ink">What's new</h3>
+        <div>
+          <h3 className="text-lg font-medium">What's new</h3>
           <ul className="mt-5 space-y-4">
             {CHANGELOG.slice(0, 5).map((c) => (
               <li key={c.text} className="flex gap-4">
@@ -737,11 +736,9 @@ const FAQ = [
 
 function Faq() {
   return (
-    <section aria-labelledby="faq-title" className="border-t border-line">
+    <section aria-labelledby="faq-title">
       <div className={`${WRAP} ${SECTION} grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16`}>
-        <SectionTitle id="faq-title" eyebrow="FAQ" title="Common questions">
-          Short answers about cost, accounts, hints and {MASCOT_NAME}.
-        </SectionTitle>
+        <SectionTitle id="faq-title" title={`Questions about cost, accounts, hints and ${MASCOT_NAME}`} />
         <div className="divide-y divide-line border-y border-line">
           {FAQ.map((f) => (
             <details key={f.q} className="group">
@@ -768,9 +765,11 @@ function Faq() {
 
 function Closing({ startHref, next }) {
   return (
-    <section aria-labelledby="closing-title" className="border-t border-line bg-panel">
+    <section aria-labelledby="closing-title" className="bg-panel">
       <div className={`${WRAP} ${SECTION} flex flex-col items-start gap-8 sm:flex-row sm:items-center`}>
-        <MascotFigure mood="celebrate" size={80} className="shrink-0" />
+        <span className="cc-still shrink-0">
+          <MascotFigure mood="celebrate" size={80} />
+        </span>
         <div className="flex-1">
           <h2 id="closing-title" className="text-3xl font-medium tracking-[-0.02em] text-balance sm:text-4xl">
             {next ? 'Ready for your next passing test?' : 'Ready for your first passing test?'}
@@ -785,8 +784,8 @@ function Closing({ startHref, next }) {
           Start practising <ArrowRight size={17} aria-hidden="true" className={ARROW} />
         </a>
       </div>
-      <div className="border-t border-line">
-        <p className={`${WRAP} py-8 text-sm text-muted`}>
+      <div>
+        <p className={`${WRAP} pb-10 text-sm text-muted`}>
           Free, open source, made by one person ·{' '}
           <a href={MAKER.repo} target="_blank" rel="noreferrer" className={`${TEXT_LINK} hover:text-fg`}>
             CodeCoach on GitHub<span className="sr-only"> (opens in a new tab)</span>
@@ -802,9 +801,11 @@ function Closing({ startHref, next }) {
 function WelcomeBack({ stats, next }) {
   const n = stats.dueReviews.length;
   return (
-    <div className="border-b border-line bg-panel">
+    <div className="bg-panel">
       <div className={`${WRAP} flex flex-wrap items-center gap-x-5 gap-y-3 py-3 text-sm`}>
-        <MascotFigure mood="wave" size={32} />
+        <span className="cc-still">
+          <MascotFigure mood="wave" size={32} />
+        </span>
         <span className="flex items-center gap-1.5 text-muted">
           <Flame size={14} strokeWidth={1.75} aria-hidden="true" className="text-accent-ink" />
           <span>
