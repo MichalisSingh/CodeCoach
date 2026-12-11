@@ -29,10 +29,14 @@
 /* Semantic tokens, swapped by the .dark class on <html>. Graphite neutrals so the
    content carries the color; one amber accent (think: a desk lamp over the editor)
    used for the primary action, the selection and the one figure that matters.
-   Violet belongs to Brackets alone. */
+   Violet belongs to Brackets alone.
+   Band: the background of every other Home section. Panel sits too close to the
+   canvas (about 1.05:1) to separate sections without hairlines; band sits about
+   1.1:1 away in both themes. */
 @theme inline {
   --color-canvas: var(--cc-canvas);
   --color-panel: var(--cc-panel);
+  --color-band: var(--cc-band);
   --color-inset: var(--cc-inset);
   --color-line: var(--cc-line);
   --color-fg: var(--cc-fg);
@@ -47,6 +51,7 @@
 :root {
   --cc-canvas: #fafafa;
   --cc-panel: #ffffff;
+  --cc-band: #f0f0f1;
   --cc-inset: #f4f4f5;
   --cc-line: #e8e8e9;
   --cc-fg: #171717;
@@ -61,6 +66,7 @@
 .dark {
   --cc-canvas: #141415;
   --cc-panel: #19191b;
+  --cc-band: #1e1e21;
   --cc-inset: #232325;
   --cc-line: #2b2b2e;
   --cc-fg: #ededed;
