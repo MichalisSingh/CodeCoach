@@ -84,8 +84,9 @@ export function useStory(at, cycle, { mode = 'auto' } = {}) {
 // holds the ground of the section before it, and a disc opens in the middle of what is on
 // screen, with a hairline accent ring at its edge, until it has uncovered the whole stage.
 // Each block (a heading, paragraph, button...) stays invisible until the disc holds all of
-// it, then fades in whole, so the edge never cuts a word. Scrubbed to the scrollbar, no pin;
-// done by the time the section's top is a fifth of the screen down. Phones, reduced motion
+// it, then fades in whole, so the edge never cuts a word. Scrubbed to the scroll position (of
+// whatever scrolls the page), no pin; done by the time the section's top is a fifth of the way
+// down the visible area, and from then on it stays open. Phones, reduced motion
 // and no script: no stage, every block as it is. Ported from the taste-skill moment.
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -127,6 +128,14 @@ function blocks(root, skip) {
   return { measure, set, release };
 }
 
+// The nearest ancestor that scrolls vertically, or null for the window.
+function scrollParent(el) {
+  for (let p = el.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+    if (/(auto|scroll|overlay)/.test(getComputedStyle(p).overflowY)) return p;
+  }
+  return null;
+}
+
 /** Mounts the iris on the section `ref` points at; `onOpen` fires once it has fully opened (or at once when still). */
 export function useIris(ref, onOpen) {
   const still = useStill();
@@ -154,19 +163,39 @@ export function useIris(ref, onOpen) {
     root.classList.add('cc-iris');
 
     const bl = blocks(root, [stage]);
-    let open = null;
+    // The page may scroll inside an element (the app scrolls <main>, not the window): measure
+    // against the nearest scrolling ancestor's visible box, and fall back to the window.
+    const scroller = scrollParent(root);
+    let open = false;
+    let alive = true;
     let raf = 0;
-    const tick = () => {
-      raf = 0;
+
+    // Fully open, for good: the stage goes and every block is shown. Once open it stays open,
+    // so nothing can be hidden again, and it is also the way out of anything going wrong.
+    const finish = () => {
+      if (open) return;
+      open = true;
+      root.style.setProperty('--iris-r', '9999px');
+      root.classList.add('is-open');
+      bl.release();
+      opened.current?.();
+    };
+
+    const draw = () => {
+      const view = scroller ? scroller.getBoundingClientRect() : null;
+      const top = Math.max(0, view ? view.top : 0);
+      const bottom = Math.min(innerHeight, view ? view.bottom : innerHeight);
+      const vh = Math.max(1, bottom - top);
       const r = root.getBoundingClientRect();
-      const vh = innerHeight;
-      const u = clamp((vh * 0.98 - r.top) / (vh * 0.78));
+      // done by the time the section's top is a fifth of the way down the visible area
+      const u = clamp((vh * 0.98 - (r.top - top)) / (vh * 0.78));
       const t = 1 - (1 - u) * (1 - u); // quick at first, so the words have time on screen
+      if (t >= 0.999) return finish();
       const sr = stage.getBoundingClientRect();
       const gx = sr.left - r.left;
       const gy = sr.top - r.top;
-      const v0 = Math.max(0, sr.top);
-      const v1 = Math.min(vh, sr.bottom);
+      const v0 = Math.max(top, sr.top);
+      const v1 = Math.min(bottom, sr.bottom);
       const cx = sr.width / 2;
       const cy = v0 - sr.top + Math.max(0, v1 - v0) / 2;
       const R = Math.hypot(Math.max(cx, sr.width - cx), Math.max(cy, sr.height - cy)) + 2;
@@ -174,16 +203,6 @@ export function useIris(ref, onOpen) {
       root.style.setProperty('--iris-cx', `${cx.toFixed(1)}px`);
       root.style.setProperty('--iris-cy', `${cy.toFixed(1)}px`);
       root.style.setProperty('--iris-r', `${rad.toFixed(1)}px`);
-      const done = t >= 0.999;
-      if (done !== open) {
-        open = done;
-        root.classList.toggle('is-open', done);
-        if (done) {
-          bl.release();
-          opened.current?.();
-        }
-      }
-      if (done) return;
       const soft = Math.max(48, R * 0.12);
       bl.set((b) => {
         const x0 = b.l - gx;
@@ -194,27 +213,62 @@ export function useIris(ref, onOpen) {
         return smooth(0, 1, (rad - d) / soft);
       });
     };
+    const tick = () => {
+      raf = 0;
+      if (!alive || open) return;
+      try {
+        draw();
+      } catch {
+        finish(); // a wrong animation is fine; hidden content is not
+      }
+    };
     const req = () => {
-      if (!raf) raf = requestAnimationFrame(tick);
+      if (alive && !open && !raf) raf = requestAnimationFrame(tick);
     };
     const remeasure = () => {
+      if (!alive || open) return;
       bl.measure();
       req();
     };
+
+    // Redraw on any scroll: capture on document catches <main> and every other scroller
+    // (scroll events do not bubble); the window listeners stay for window scrolling.
+    const opts = { capture: true, passive: true };
+    document.addEventListener('scroll', req, opts);
+    addEventListener('scroll', req, { passive: true });
+    addEventListener('resize', req);
     const ro = new ResizeObserver(remeasure);
     ro.observe(root);
     document.fonts?.ready.then(remeasure);
-    addEventListener('scroll', req, { passive: true });
-    addEventListener('resize', req);
-    req();
+    // A second, independent signal: the observer reports as the section moves on screen,
+    // whatever scrolls it. It redraws, and once the section is past the point where the
+    // reveal should be done (its top in the top 15% of the screen, or all of it on screen)
+    // it opens it outright: the safety net if the scroll-driven path ever misses.
+    const io = new IntersectionObserver(
+      ([e]) => {
+        const rootTop = e.rootBounds?.top ?? 0;
+        const rootH = e.rootBounds?.height || innerHeight;
+        const past = e.boundingClientRect.top - rootTop <= rootH * 0.15 || e.intersectionRatio >= 0.98;
+        if (e.isIntersecting && past) finish();
+        else req();
+      },
+      { threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
+    );
+    io.observe(root);
+    req(); // already past the open point on mount (a reload while scrolled there): opens at once
+
     return () => {
+      alive = false;
+      document.removeEventListener('scroll', req, opts);
       removeEventListener('scroll', req);
       removeEventListener('resize', req);
       if (raf) cancelAnimationFrame(raf);
+      io.disconnect();
       ro.disconnect();
       bl.release();
       stage.remove();
       root.classList.remove('cc-iris', 'is-open');
+      root.style.removeProperty('--iris-r');
     };
   }, [ref, still]);
 }
