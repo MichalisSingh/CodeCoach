@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import {
   ArrowRight,
   ChartColumn,
   Check,
   ChevronDown,
+  Circle,
   CircleCheck,
   CircleX,
   CodeXml,
@@ -11,6 +12,8 @@ import {
   Flame,
   Info,
   Lightbulb,
+  Pause,
+  Play,
   Repeat,
   ScanSearch,
   TriangleAlert,
@@ -29,6 +32,9 @@ import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { STATE_COLORS } from '../visualizer/palette';
 import { DifficultyBadge } from '../ui';
 import { HeroDemo } from './HeroDemo';
+import { useIris, useStill, useStory } from './motion';
+import { useCountUp } from '../../hooks/useCountUp';
+import { openSettings } from '../../lib/openSettings';
 
 // One set of edges, one vertical rhythm and one look per control, shared by every section.
 const WRAP = 'mx-auto w-full max-w-6xl px-5 sm:px-8';
@@ -42,6 +48,8 @@ const CARD = 'rounded-2xl border border-line bg-panel';
 // Linked cards lift 2px; the arrow inside nudges right.
 const LINK_CARD = `${CARD} group block transition-[transform,border-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:border-faint/40 hover:shadow-[0_10px_30px_-12px_rgba(0,0,0,0.18)] motion-reduce:transform-none ${FOCUS}`;
 const ARROW = 'transition-transform duration-200 ease-out group-hover:translate-x-0.5 motion-reduce:transform-none';
+// A card whose one link is stretched over it, for cards that also hold a control.
+const STRETCHED_CARD = `${CARD} group relative transition-[transform,border-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:border-faint/40 hover:shadow-[0_10px_30px_-12px_rgba(0,0,0,0.18)] motion-reduce:transform-none has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-accent-ink`;
 // Text links draw their underline on hover.
 const TEXT_LINK = `rounded-sm bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat pb-px transition-[background-size,color] duration-300 ease-out hover:bg-[length:100%_1px] ${FOCUS}`;
 
@@ -111,16 +119,28 @@ function Hero({ startHref }) {
 
           <div className="cc-enter mt-9 flex flex-col gap-3 sm:flex-row" style={enter(160)}>
             <a href={startHref} className={BTN_PRIMARY}>
-              Start practising <ArrowRight size={17} aria-hidden="true" className={ARROW} />
+              Start practising <ArrowRight strokeWidth={1.75} size={17} aria-hidden="true" className={ARROW} />
             </a>
             <a href="#/problems" className={BTN_SECONDARY}>
               Browse all {PROBLEMS.length} problems
             </a>
           </div>
           <p className="cc-enter mt-4 max-w-md text-sm leading-6 text-muted" style={enter(200)}>
-            {user
-              ? 'You are signed in, so your progress is backed up and follows you to your other devices.'
-              : 'No account needed. To back up your progress across devices, sign in with GitHub in Settings.'}
+            {user ? (
+              'You are signed in, so your progress is backed up and follows you to your other devices.'
+            ) : (
+              <>
+                No account needed. To back up your progress across devices, sign in with GitHub in{' '}
+                <button
+                  type="button"
+                  onClick={openSettings}
+                  className={`rounded-sm text-fg underline decoration-line underline-offset-4 transition-colors hover:decoration-current ${FOCUS}`}
+                >
+                  Settings
+                </button>
+                .
+              </>
+            )}
           </p>
           <p role="status" className="mt-2 text-sm text-rose-700 empty:hidden dark:text-rose-400">
             {authError}
@@ -136,14 +156,27 @@ function Hero({ startHref }) {
       <div className="cc-enter" style={enter(320)}>
         <dl className={`${WRAP} grid grid-cols-3 gap-x-6 py-8`}>
           {facts.map(([n, label]) => (
-            <div key={label} className="flex flex-col-reverse">
-              <dt className="mt-1 text-sm text-muted">{label}</dt>
-              <dd className="font-mono text-2xl tabular-nums text-fg sm:text-3xl">{n}</dd>
-            </div>
+            <Fact key={label} n={n} label={label} />
           ))}
         </dl>
       </div>
     </section>
+  );
+}
+
+// Counts up once on load (1 s, the page's one count). Screen readers, phones and reduced
+// motion get the final figure.
+function Fact({ n, label }) {
+  const still = useStill();
+  const shown = useCountUp(still ? String(n) : n, 1000);
+  return (
+    <div className="flex flex-col-reverse">
+      <dt className="mt-1 text-sm text-muted">{label}</dt>
+      <dd className="font-mono text-2xl tabular-nums text-fg sm:text-3xl">
+        <span aria-hidden="true">{shown}</span>
+        <span className="sr-only">{n}</span>
+      </dd>
+    </div>
   );
 }
 
@@ -192,7 +225,7 @@ function HowItWorks() {
               {i === 0 && (
                 <a href="#/problems" className={`group mt-4 inline-flex min-h-11 w-fit items-center gap-1.5 font-medium text-accent-ink ${FOCUS}`}>
                   <span className={TEXT_LINK}>See all {PROBLEMS.length} problems</span>
-                  <ArrowRight size={15} aria-hidden="true" className={ARROW} />
+                  <ArrowRight strokeWidth={1.75} size={15} aria-hidden="true" className={ARROW} />
                 </a>
               )}
             </li>
@@ -205,13 +238,18 @@ function HowItWorks() {
 
 const VISUAL = 'h-full rounded-xl border border-line bg-canvas p-4 text-sm';
 
+// Played while hovered: the selection steps from Two Sum to the example problem.
 function PickVisual() {
+  const { step, bind } = useStory([1100], 2800, { mode: 'hover' });
+  const picked = step === 0 ? PICKS[0] : EXAMPLE;
   return (
-    <ul className={`${VISUAL} space-y-1`} aria-hidden="true">
+    <ul className={`${VISUAL} space-y-1`} aria-hidden="true" {...bind}>
       {PICKS.map((p) => (
         <li
           key={p.id}
-          className={`flex items-center justify-between gap-3 rounded-lg px-3 py-2 ${p === EXAMPLE ? 'bg-panel ring-1 ring-line' : 'text-muted'}`}
+          className={`flex items-center justify-between gap-3 rounded-lg px-3 py-2 transition-[background-color,color,box-shadow] duration-200 ease-out ${
+            p === picked ? 'bg-panel text-fg ring-1 ring-line' : 'text-muted'
+          }`}
         >
           <span className="truncate">{p.title}</span>
           <DifficultyBadge difficulty={p.difficulty} plain className="shrink-0 text-xs" />
@@ -221,53 +259,91 @@ function PickVisual() {
   );
 }
 
+// Played while hovered: the next lines are typed at about 18 characters a second.
+const TYPED = "if ('([{'.includes(ch))\n      stack.push(ch);";
+const TYPE_AT = Array.from({ length: TYPED.length }, (_, i) => 250 + i * 55);
+
 function CodeVisual() {
+  const { step, bind } = useStory(TYPE_AT, 3700, { mode: 'hover' });
+  const typing = step < TYPED.length;
   return (
-    <pre className={`${VISUAL} overflow-hidden font-mono leading-6 text-muted`} aria-hidden="true">
+    <pre className={`${VISUAL} overflow-hidden font-mono leading-6 text-muted`} aria-hidden="true" {...bind}>
       <span className="text-fg">function</span> {EXAMPLE.functionName}(s) {'{\n'}
       {'  const stack = [];\n'}
       {'  for (const ch of s) {\n'}
       {'    '}
-      <span className="cc-caret cc-caret--still" />
+      <span className="text-fg">{TYPED.slice(0, step)}</span>
+      <span className={`cc-caret cc-caret--still ${typing ? '' : 'opacity-60'}`} />
       {'\n  }\n}'}
     </pre>
   );
 }
 
+// Plays by itself (the group's one loop): the three cases tick in about once a second, then
+// the hint arrives. Pausable; the pointer entering it starts it again from the top.
+const TEST_AT = [500, 1300, 2100, 2900];
+
 function TestVisual() {
+  const { step, still, paused, togglePause, bind } = useStory(TEST_AT, 3800);
   const cases = EXAMPLE.tests.slice(0, 3);
   return (
-    <div className={`${VISUAL} font-mono`} aria-hidden="true">
-      <ul className="space-y-1.5">
-        {cases.map((t, i) => {
-          const ok = i < 2;
-          return (
-            <li key={i} className="flex items-center gap-2 text-muted">
-              {ok ? (
-                <CircleCheck size={14} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
-              ) : (
-                <CircleX size={14} className="shrink-0 text-rose-600 dark:text-rose-400" />
-              )}
-              <span className="truncate">
-                {EXAMPLE.functionName}({JSON.stringify(t.args[0])}) → {String(t.expected)}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-      <p className="mt-3 flex gap-2 border-t border-line pt-3 font-sans leading-6 text-fg">
-        <Lightbulb size={15} className="mt-1 shrink-0 text-accent-ink" />
-        <span>
-          <span className="text-muted">Hint 1 of {EXAMPLE.hints.length}.</span> {EXAMPLE.hints[0]}
-        </span>
-      </p>
+    <div className="relative h-full" {...bind}>
+      <div className={`${VISUAL} font-mono`} aria-hidden="true">
+        <ul className="space-y-1.5">
+          {cases.map((t, i) => {
+            const shown = step > i;
+            const ok = i < 2;
+            return (
+              <li key={i} className={`flex items-center gap-2 text-muted transition-opacity duration-200 ${shown ? '' : 'opacity-45'}`}>
+                {!shown ? (
+                  <Circle size={14} strokeWidth={1.75} className="shrink-0 text-faint" />
+                ) : ok ? (
+                  <CircleCheck size={14} strokeWidth={1.75} className="shrink-0 text-emerald-600 animate-pop dark:text-emerald-400" />
+                ) : (
+                  <CircleX size={14} strokeWidth={1.75} className="shrink-0 text-rose-600 animate-pop dark:text-rose-400" />
+                )}
+                <span className="truncate">
+                  {EXAMPLE.functionName}({JSON.stringify(t.args[0])}) → {String(t.expected)}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+        <p
+          className={`mt-3 flex gap-2 border-t border-line pt-3 pr-10 font-sans leading-6 text-fg transition-opacity duration-300 ${
+            step > cases.length ? '' : 'opacity-0'
+          }`}
+        >
+          <Lightbulb size={15} strokeWidth={1.75} className="mt-1 shrink-0 text-accent-ink" />
+          <span>
+            <span className="text-muted">Hint 1 of {EXAMPLE.hints.length}.</span> {EXAMPLE.hints[0]}
+          </span>
+        </p>
+      </div>
+      {!still && <PauseButton paused={paused} onToggle={togglePause} what="the test run" className="absolute bottom-3 right-3" />}
     </div>
+  );
+}
+
+// A round 32 px pause control for anything that keeps moving (44 px to tap).
+function PauseButton({ paused, onToggle, what, className = '' }) {
+  const Icon = paused ? Play : Pause;
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-label={`${paused ? 'Play' : 'Pause'} ${what}`}
+      className={`z-10 grid size-8 shrink-0 place-items-center rounded-full bg-fg text-canvas transition-[filter,transform] duration-150 ease-out before:absolute before:-inset-1.5 before:content-[''] hover:brightness-125 active:scale-95 motion-reduce:transform-none ${FOCUS} ${className}`}
+    >
+      <Icon size={13} strokeWidth={2} fill="currentColor" aria-hidden="true" />
+    </button>
   );
 }
 
 /* ---------- 3. Features beyond the editor ---------- */
 
 function Features() {
+  const sort = useSortLoop();
   return (
     <section aria-labelledby="features-title">
       <div className={`${WRAP} ${SECTION}`}>
@@ -275,24 +351,31 @@ function Features() {
           Tools for the rest of your preparation: see how an algorithm works, watch your practice add up and keep patterns fresh.
         </SectionTitle>
         <div className="mt-14 grid gap-4 md:grid-cols-3">
-          <a href="#/visualize/sorting" className={`${LINK_CARD} p-6 md:col-span-2`}>
-            <Tag icon={ChartColumn}>Visualizers</Tag>
+          {/* The whole card is the link (stretched over it), so the pause button can sit inside it. */}
+          <div className={`${STRETCHED_CARD} p-6 md:col-span-2`}>
+            <div className="flex min-h-8 items-center justify-between gap-4">
+              <Tag icon={ChartColumn}>Visualizers</Tag>
+              {!sort.still && <PauseButton paused={sort.paused} onToggle={sort.togglePause} what="the sorting animation" className="relative" />}
+            </div>
             <h3 className="mt-3 text-xl font-medium">Watch algorithms think</h3>
             <p className="mt-1.5 max-w-xl leading-7 text-muted">
               Step through every comparison and swap of 6 sorting algorithms, binary search, stacks, queues and binary search trees.
             </p>
-            <SortFrame />
-            <span className="mt-6 inline-flex items-center gap-1.5 font-medium text-accent-ink">
-              Open the visualizer <ArrowRight size={15} aria-hidden="true" className={ARROW} />
-            </span>
-          </a>
+            <SortFrame view={sort.view} />
+            <a
+              href="#/visualize/sorting"
+              className="mt-6 inline-flex items-center gap-1.5 font-medium text-accent-ink outline-none after:absolute after:inset-0 after:rounded-2xl after:content-['']"
+            >
+              Open the visualizer <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" className={ARROW} />
+            </a>
+          </div>
           <a href="#/dashboard" className={`${LINK_CARD} flex flex-col p-6`}>
             <Tag icon={Flame}>Progress</Tag>
             <h3 className="mt-3 text-xl font-medium">See your effort add up</h3>
             <p className="mt-1.5 leading-7 text-muted">Streaks, weekly goals, badges and a heatmap of the days you practised.</p>
             <MiniHeatmap />
             <span className="mt-6 inline-flex items-center gap-1.5 font-medium text-accent-ink">
-              Open the dashboard <ArrowRight size={15} aria-hidden="true" className={ARROW} />
+              Open the dashboard <ArrowRight strokeWidth={1.75} size={15} aria-hidden="true" className={ARROW} />
             </span>
           </a>
           <div className={`${CARD} p-6`}>
@@ -305,7 +388,7 @@ function Features() {
               {REVIEW_STEPS.map((s, i) => (
                 <li key={s} className="flex items-center gap-2">
                   <span className={`rounded-md px-2.5 py-1.5 ${i === 0 ? 'bg-fg text-canvas' : 'bg-inset text-muted'}`}>{s}</span>
-                  {i < REVIEW_STEPS.length - 1 && <ArrowRight size={12} aria-hidden="true" className="text-faint" />}
+                  {i < REVIEW_STEPS.length - 1 && <ArrowRight strokeWidth={1.75} size={12} aria-hidden="true" className="text-faint" />}
                 </li>
               ))}
             </ol>
@@ -337,7 +420,7 @@ const REVIEW_STEPS = ['solve', ...REVIEW_INTERVALS.map((d) => `+${d}d`)];
 // Real findings the review can produce (src/lib/review.js), one of each tone.
 const REVIEW_SAMPLE = [
   { icon: CircleCheck, tone: 'text-emerald-600 dark:text-emerald-400', title: 'Hash-based lookup', text: 'a Map or Set gives O(1) average membership checks.' },
-  { icon: TriangleAlert, tone: 'text-yellow-600 dark:text-yellow-400', title: 'Linear operation inside a loop', text: 'includes() scans the whole array each time. Consider a Set.' },
+  { icon: TriangleAlert, tone: 'text-yellow-700 dark:text-yellow-400', title: 'Linear operation inside a loop', text: 'includes() scans the whole array each time. Consider a Set.' },
   { icon: Info, tone: 'text-muted', title: 'Loose equality', text: 'use === instead of == to avoid type-coercion surprises.' },
 ];
 
@@ -349,34 +432,89 @@ function Tag({ icon: Icon, children }) {
   );
 }
 
-// A still frame from the real sorting visualizer, in its own palette: the last three bars
-// are in place, two are being compared. It shows what the page actually looks like.
-const FRAME = [
-  [38, 'default'],
-  [62, 'compare'],
-  [30, 'compare'],
-  [52, 'default'],
-  [45, 'default'],
-  [70, 'default'],
-  [24, 'default'],
-  [80, 'sorted'],
-  [88, 'sorted'],
-  [96, 'sorted'],
-];
+// The real sorting visualizer's palette and steps, running bubble sort live: each cycle
+// compares one pair, then swaps it or leaves it (one change every 1.3 s). It starts on the
+// frame the page used to show still (pass 4, comparing 62 and 30) and, once sorted, dims and
+// starts again. Pausable; phones and reduced motion keep the first frame.
+const SORT_START = { bars: [38, 62, 30, 52, 45, 70, 24, 80, 88, 96].map((v, id) => ({ id, v })), j: 1, end: 7, pass: 4, phase: 'compare', pair: [62, 30] };
+const SORT_WAIT = { compare: 1300, swap: 1300, keep: 1300, done: 2600, dim: 350 };
 
-function SortFrame() {
+function sortStep(s) {
+  if (s.phase === 'compare') {
+    const [a, b] = [s.bars[s.j], s.bars[s.j + 1]];
+    if (a.v <= b.v) return { ...s, phase: 'keep', pair: [a.v, b.v] };
+    const bars = [...s.bars];
+    [bars[s.j], bars[s.j + 1]] = [b, a];
+    return { ...s, bars, phase: 'swap', pair: [a.v, b.v] };
+  }
+  if (s.phase === 'swap' || s.phase === 'keep') {
+    const j = s.j + 1;
+    if (j + 1 < s.end) return { ...s, j, phase: 'compare', pair: [s.bars[j].v, s.bars[j + 1].v] };
+    const end = s.end - 1;
+    if (end <= 1) return { ...s, end: 0, phase: 'done' };
+    return { ...s, j: 0, end, pass: s.pass + 1, phase: 'compare', pair: [s.bars[0].v, s.bars[1].v] };
+  }
+  if (s.phase === 'done') return { ...s, phase: 'dim' };
+  return SORT_START;
+}
+
+function useSortLoop() {
+  const still = useStill();
+  const [paused, setPaused] = useState(false);
+  const [state, next] = useReducer(sortStep, SORT_START);
+  const first = useRef(true);
+  const playing = !still && !paused;
+  useEffect(() => {
+    if (!playing) return;
+    const wait = SORT_WAIT[state.phase] + (first.current ? 600 : 0);
+    first.current = false;
+    const t = setTimeout(next, wait);
+    return () => clearTimeout(t);
+  }, [playing, state]);
+  const togglePause = useCallback(() => setPaused((p) => !p), []);
+  return { view: still ? SORT_START : state, still, paused, togglePause };
+}
+
+function SortFrame({ view }) {
   const { state } = useProgress();
   const dark = state.settings.theme === 'dark';
+  const { bars, j, end, pass, phase, pair } = view;
+  const slot = new Map(bars.map((b, i) => [b.id, i]));
+  const tone = (i) => {
+    if (phase === 'done' || phase === 'dim' || i >= end) return 'sorted';
+    if (i === j || i === j + 1) return phase === 'swap' ? 'swap' : 'compare';
+    return 'default';
+  };
+  const [a, b] = pair;
+  const label = {
+    compare: `comparing ${a} and ${b}`,
+    keep: `${a} and ${b} are in order`,
+    swap: `swapped ${a} and ${b}`,
+    done: 'sorted',
+    dim: 'sorted',
+  }[phase];
   return (
     <div className="mt-6" aria-hidden="true">
-      <div className="flex h-28 items-end gap-1.5 border-b border-line">
-        {FRAME.map(([h, s], i) => (
-          <div key={i} className="flex-1 rounded-t-[4px]" style={{ height: `${h}%`, background: STATE_COLORS[s][dark ? 'dark' : 'light'] }} />
-        ))}
+      <div className={`relative h-28 border-b border-line transition-opacity duration-300 ${phase === 'dim' ? 'opacity-40' : ''}`}>
+        {SORT_START.bars.map(({ id, v }) => {
+          const i = slot.get(id);
+          return (
+            <div
+              key={id}
+              className="absolute bottom-0 left-0 flex h-full w-[10%] items-end px-[3px] transition-transform duration-300 ease-out"
+              style={{ transform: `translateX(${i * 100}%)` }}
+            >
+              <div
+                className="w-full rounded-t-[4px] transition-colors duration-200"
+                style={{ height: `${v}%`, background: STATE_COLORS[tone(i)][dark ? 'dark' : 'light'] }}
+              />
+            </div>
+          );
+        })}
       </div>
       <div className="mt-2 flex flex-wrap gap-x-4 font-mono text-xs text-muted">
-        <span>Bubble sort · pass 4</span>
-        <span>comparing 62 and 30</span>
+        <span>{phase === 'done' || phase === 'dim' ? 'Bubble sort' : `Bubble sort · pass ${pass}`}</span>
+        <span>{label}</span>
       </div>
     </div>
   );
@@ -398,17 +536,16 @@ function MiniHeatmap() {
 function MeetMascot() {
   const { state, updateSettings } = useProgress();
   const mode = state.settings.mascotMode ?? 'chatty';
-  const moods = [
-    ['idle', 'Watching quietly'],
-    ['thinking', 'Running your tests'],
-    ['concerned', 'Spotted an error'],
-    ['celebrate', 'All tests pass'],
-  ];
+  // The page's dealt moment: the section opens through a circle as it scrolls in. Brackets
+  // walks in only once it is open, so the greeting is never under the cover.
+  const ref = useRef(null);
+  const [open, setOpen] = useState(false);
+  useIris(ref, useCallback(() => setOpen(true), []));
   return (
-    <section aria-labelledby="mascot-title" className="bg-band">
+    <section ref={ref} aria-labelledby="mascot-title" className="bg-band">
       <div className={`${WRAP} ${SECTION}`}>
         <div className="relative">
-          <Greeter />
+          <Greeter ready={open} />
           <SectionTitle id="mascot-title" title={`Meet ${MASCOT_NAME}, your coach`}>
             Our logo, come to life. {MASCOT_NAME} keeps you company in every exercise like a pair-programmer at your side: it heads back to its spot
             while you code, and it's there when you're stuck.
@@ -417,31 +554,23 @@ function MeetMascot() {
 
         <div className="mt-14 grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
           <div>
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-2">
-              {moods.map(([m, label]) => (
-                <div key={m} className="cc-still flex flex-col items-center rounded-2xl border border-line bg-canvas p-5 text-center">
-                  <MascotFigure mood={m} size={72} />
-                  <span className="mt-3 text-sm text-muted">{label}</span>
-                </div>
-              ))}
-            </div>
-            <ul className="mt-8 space-y-2.5 text-muted">
+            <ul className="space-y-3 text-lg leading-8 text-muted">
               {[
                 "Never interrupts while you're typing, or in your first two minutes.",
                 'Offers hints in levels, and never the answer unless you ask.',
                 'Explains errors in plain English, with a line to check.',
                 'Wanders around while you think. Pick it up, toss it, or tell it to stay put.',
               ].map((t) => (
-                <li key={t} className="flex gap-2.5">
-                  <Check size={16} strokeWidth={1.75} aria-hidden="true" className="mt-1 shrink-0 text-accent-ink" /> {t}
+                <li key={t} className="flex gap-3">
+                  <Check size={18} strokeWidth={1.75} aria-hidden="true" className="mt-[7px] shrink-0 text-accent-ink" /> {t}
                 </li>
               ))}
             </ul>
-            <div className="mt-6 flex flex-wrap items-center gap-3">
+            <div className="mt-8 flex flex-wrap items-center gap-3">
               <span className="text-sm text-muted" id="mascot-mode-label">
                 {MASCOT_NAME} mode
               </span>
-              <div className="flex rounded-lg bg-canvas p-1" role="group" aria-labelledby="mascot-mode-label">
+              <div className="flex rounded-lg bg-canvas p-1 ring-1 ring-inset ring-line" role="group" aria-labelledby="mascot-mode-label">
                 {[
                   ['chatty', 'Chatty'],
                   ['quiet', 'Quiet'],
@@ -452,7 +581,7 @@ function MeetMascot() {
                     type="button"
                     onClick={() => updateSettings({ mascotMode: v })}
                     aria-pressed={mode === v}
-                    className={`h-10 rounded-md px-4 text-sm font-medium transition-colors ${FOCUS} ${
+                    className={`h-11 rounded-md px-4 text-sm font-medium transition-colors ${FOCUS} ${
                       mode === v ? 'bg-panel text-fg shadow-[0_1px_2px_rgba(0,0,0,0.08)] ring-1 ring-line' : 'text-muted hover:text-fg'
                     }`}
                   >
@@ -493,8 +622,9 @@ const ENTRANCES = {
 
 // Brackets walks in from the side (pops up on small screens) the first time the
 // "Meet Brackets" heading scrolls fully into view, waves, and says hello. Click for more.
-function Greeter() {
+function Greeter({ ready }) {
   const ref = useRef(null);
+  const [seen, setSeen] = useState(false);
   const timers = useRef([]);
   const wide = useMediaQuery('(min-width: 1024px)');
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
@@ -525,37 +655,43 @@ function Greeter() {
     later(walkMs + 5200, () => setBubble(false));
   };
 
+  // Seen: the heading has scrolled fully into view once.
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const start = () => {
-      const { wide: w, reduced: r } = env.current;
-      const kind = r ? 'none' : w ? 'side' : 'up';
-      setEntrance(kind);
-      setPhase(ENTRANCES[kind].ms ? 'walk' : 'wave');
-      greet(ENTRANCES[kind].ms);
-    };
     if (typeof IntersectionObserver === 'undefined') {
-      start();
-      return clearTimers;
+      setSeen(true);
+      return;
     }
     const io = new IntersectionObserver(
       ([entry]) => {
         // isIntersecting flips true on the first pixel; wait until fully in view.
         if (!entry.isIntersecting || entry.intersectionRatio < 0.99) return;
         io.disconnect();
-        start();
+        setSeen(true);
       },
       { threshold: [0, 1], rootMargin: '0px 0px -25% 0px' },
     );
     io.observe(el);
-    return () => {
-      io.disconnect();
-      clearTimers();
-    };
-    // start/greet only use refs and state setters
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    return () => io.disconnect();
   }, []);
+
+  // Greet once it has been seen and the section's iris has opened.
+  const greeted = useRef(false);
+  useEffect(() => {
+    if (!seen || !ready || greeted.current) return;
+    greeted.current = true;
+    const { wide: w, reduced: r } = env.current;
+    const kind = r ? 'none' : w ? 'side' : 'up';
+    later(0, () => {
+      setEntrance(kind);
+      setPhase(ENTRANCES[kind].ms ? 'walk' : 'wave');
+      greet(ENTRANCES[kind].ms);
+    });
+    // greet/later only use refs and state setters
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [seen, ready]);
+  useEffect(() => clearTimers, []);
 
   const onClick = () => {
     if (phase === 'hidden' || phase === 'walk') return;
@@ -656,11 +792,11 @@ function AboutMaker() {
           <div className="mt-8 flex flex-wrap gap-3">
             <a href={MAKER.repo} target="_blank" rel="noreferrer" className={BTN_SMALL}>
               <CodeXml size={15} strokeWidth={1.75} aria-hidden="true" /> See the source on GitHub
-              <ExternalLink size={12} aria-hidden="true" className="text-muted" />
+              <ExternalLink strokeWidth={1.75} size={12} aria-hidden="true" className="text-muted" />
               <span className="sr-only">(opens in a new tab)</span>
             </a>
             <a href={`${MAKER.repo}/issues`} target="_blank" rel="noreferrer" className={BTN_SMALL}>
-              Report an issue or idea <ExternalLink size={12} aria-hidden="true" className="text-muted" />
+              Report an issue or idea <ExternalLink strokeWidth={1.75} size={12} aria-hidden="true" className="text-muted" />
               <span className="sr-only">(opens in a new tab)</span>
             </a>
           </div>
@@ -724,7 +860,7 @@ function Faq() {
                 className={`flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-sm py-4 font-medium transition-colors hover:text-accent-ink [&::-webkit-details-marker]:hidden ${FOCUS}`}
               >
                 {f.q}
-                <ChevronDown
+                <ChevronDown strokeWidth={1.75}
                   size={18}
                   aria-hidden="true"
                   className="shrink-0 text-muted transition-transform duration-200 ease-out group-open:rotate-180 motion-reduce:transition-none"
@@ -759,7 +895,7 @@ function Closing({ startHref, next }) {
           </p>
         </div>
         <a href={startHref} className={`${BTN_PRIMARY} w-full sm:w-auto`}>
-          Start practising <ArrowRight size={17} aria-hidden="true" className={ARROW} />
+          Start practising <ArrowRight strokeWidth={1.75} size={17} aria-hidden="true" className={ARROW} />
         </a>
       </div>
       <div>
@@ -804,11 +940,11 @@ function WelcomeBack({ stats, next }) {
         <span className="flex flex-wrap gap-2 sm:ml-auto">
           <a
             href={problemHref(next.problem)}
-            className={`group inline-flex h-10 items-center gap-1.5 rounded-lg border border-line px-3.5 text-sm font-medium hover:bg-inset ${PRESS} ${FOCUS}`}
+            className={`group inline-flex h-11 items-center gap-1.5 rounded-lg border border-line px-3.5 text-sm font-medium hover:bg-inset ${PRESS} ${FOCUS}`}
           >
-            {next.cta}: {next.problem.title} <ArrowRight size={14} aria-hidden="true" className={ARROW} />
+            {next.cta}: {next.problem.title} <ArrowRight strokeWidth={1.75} size={14} aria-hidden="true" className={ARROW} />
           </a>
-          <a href="#/dashboard" className={`inline-flex h-10 items-center rounded-lg px-3.5 text-sm font-medium text-muted hover:bg-inset hover:text-fg ${PRESS} ${FOCUS}`}>
+          <a href="#/dashboard" className={`inline-flex h-11 items-center rounded-lg px-3.5 text-sm font-medium text-muted hover:bg-inset hover:text-fg ${PRESS} ${FOCUS}`}>
             Dashboard
           </a>
         </span>

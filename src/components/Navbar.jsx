@@ -6,6 +6,7 @@ import { computeStreaks } from '../lib/stats';
 import { DEFAULT_SETTINGS } from '../lib/storage';
 import { Button } from './ui';
 import { MASCOT_NAME } from '../data/mascotLines';
+import { OPEN_SETTINGS_EVENT } from '../lib/openSettings';
 
 const NAV = [
   { href: '#/dashboard', label: 'Dashboard', icon: LayoutDashboard, match: (r) => r.name === 'dashboard' },
@@ -259,6 +260,7 @@ function CloudAccount() {
           size="sm"
           variant="primary"
           className="w-full"
+          data-settings-signin
           disabled={busy}
           onClick={() => {
             setBusy(true);
@@ -352,6 +354,16 @@ function SettingsMenu() {
       document.removeEventListener('keydown', onKey);
     };
   }, [open]);
+
+  // Opened from elsewhere on the page: show the panel and put focus on sign-in (or the gear when signed in).
+  useEffect(() => {
+    const onOpen = () => {
+      setOpen(true);
+      requestAnimationFrame(() => (ref.current?.querySelector('[data-settings-signin]') ?? gearRef.current)?.focus());
+    };
+    window.addEventListener(OPEN_SETTINGS_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_SETTINGS_EVENT, onOpen);
+  }, []);
 
   // Keep keyboard focus on a sensible button as the reset confirm swaps in and out.
   const startConfirm = () => {

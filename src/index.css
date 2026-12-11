@@ -186,6 +186,27 @@ kbd {
    home page loops forever. Removing the animation (not pausing it) snaps it back to rest. */
 .cc-still:not(:hover) .cc-mascot * { animation: none; }
 
+/* The page's one scroll moment (iris-opens, see src/components/home/motion.js): inside the
+   section, a stage inset by an even gutter holds the ground of the section before it, with a
+   round hole that widens and a hairline accent ring at its edge. The section keeps its own
+   ground edge to edge; once the hole has uncovered everything the stage is gone. */
+.cc-iris { --iris-r: 0px; --iris-cx: 50%; --iris-cy: 50%; --iris-gap: clamp(8px, 1.2vw, 18px); position: relative; overflow: clip; }
+.cc-iris > .cc-iris__stage { position: absolute; inset: var(--iris-gap); z-index: 20; pointer-events: none; overflow: clip; border-radius: 1rem; }
+.cc-iris__cover {
+  position: absolute; inset: 0; background: var(--cc-canvas);
+  -webkit-mask-image: radial-gradient(circle at var(--iris-cx) var(--iris-cy), transparent calc(var(--iris-r) - 0.5px), #000 var(--iris-r));
+  mask-image: radial-gradient(circle at var(--iris-cx) var(--iris-cy), transparent calc(var(--iris-r) - 0.5px), #000 var(--iris-r));
+}
+.cc-iris__ring {
+  position: absolute; left: var(--iris-cx); top: var(--iris-cy); width: calc(var(--iris-r) * 2); height: calc(var(--iris-r) * 2);
+  transform: translate(-50%, -50%); border-radius: 50%; border: 1px solid var(--cc-accent);
+}
+.cc-iris.is-open > .cc-iris__stage { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-iris > .cc-iris__stage { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

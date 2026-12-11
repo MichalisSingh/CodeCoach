@@ -89,17 +89,21 @@ export function HeroDemo() {
     <div className="w-full">
       <div className="overflow-hidden rounded-2xl border border-line bg-panel shadow-[0_24px_48px_-24px_rgba(0,0,0,0.18)] transition-shadow has-[textarea:focus-visible]:ring-2 has-[textarea:focus-visible]:ring-accent-ink dark:shadow-none">
         <div className="flex h-14 items-center gap-2 border-b border-line pl-4 pr-2">
-          <span className="size-2.5 rounded-full bg-line" />
-          <span className="size-2.5 rounded-full bg-line" />
-          <span className="size-2.5 rounded-full bg-line" />
-          <span className="ml-2 font-mono text-xs text-muted">sumArray.js</span>
-          <span className="hidden whitespace-nowrap text-xs text-muted sm:inline">· try editing me</span>
+          {/* Window dots are decoration; phones need the room for the file name and the note. */}
+          <span className="hidden size-2.5 rounded-full bg-line sm:block" />
+          <span className="hidden size-2.5 rounded-full bg-line sm:block" />
+          <span className="hidden size-2.5 rounded-full bg-line sm:block" />
+          <span className="font-mono text-xs text-muted sm:ml-2">sumArray.js</span>
+          <span className="whitespace-nowrap text-xs text-muted">
+            · <span className="sm:hidden">editable</span>
+            <span className="hidden sm:inline">try editing me</span>
+          </span>
           <button
             onClick={() => run()}
             disabled={running || typing}
-            className="ml-auto inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-line bg-inset px-3 text-sm font-medium text-fg transition-[background-color,transform] duration-150 hover:bg-line active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink disabled:opacity-50 motion-reduce:transform-none"
+            className="ml-auto inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-line bg-inset px-3 text-sm font-medium text-fg transition-[background-color,transform] duration-150 hover:bg-line active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink disabled:opacity-50 motion-reduce:transform-none"
           >
-            {running ? <LoaderCircle size={14} className="animate-spin" aria-hidden="true" /> : <Play size={14} aria-hidden="true" />} Run tests
+            {running ? <LoaderCircle strokeWidth={1.75} size={14} className="animate-spin" aria-hidden="true" /> : <Play strokeWidth={1.75} size={14} aria-hidden="true" />} Run tests
           </button>
         </div>
         <div className="relative">
@@ -132,7 +136,7 @@ export function HeroDemo() {
                   const ok = result.cases?.[i]?.pass;
                   return (
                     <li key={i} className="flex items-center gap-2 text-muted">
-                      {ok ? <CircleCheck size={14} aria-label="passed" className="shrink-0 text-emerald-600 dark:text-emerald-400" /> : <CircleX size={14} aria-label="failed" className="shrink-0 text-rose-600 dark:text-rose-400" />}
+                      {ok ? <CircleCheck strokeWidth={1.75} size={14} aria-label="passed" className="shrink-0 text-emerald-600 dark:text-emerald-400" /> : <CircleX strokeWidth={1.75} size={14} aria-label="failed" className="shrink-0 text-rose-600 dark:text-rose-400" />}
                       sumArray({JSON.stringify(t.args[0])}) <span className="text-muted" aria-hidden="true">→</span> <span className="text-fg">{t.expected}</span>
                     </li>
                   );
