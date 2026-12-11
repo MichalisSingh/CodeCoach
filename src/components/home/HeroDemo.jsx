@@ -76,6 +76,15 @@ export function HeroDemo() {
 
   const mood = running ? 'thinking' : passed ? 'celebrate' : result ? 'concerned' : 'wave';
 
+  // Brackets reacts for a few seconds, then settles: a celebration ends in a smile and
+  // nothing keeps looping.
+  const [settledOn, setSettledOn] = useState(null);
+  useEffect(() => {
+    const t = setTimeout(() => setSettledOn(mood), 3000);
+    return () => clearTimeout(t);
+  }, [mood]);
+  const settled = settledOn === mood;
+
   return (
     <div className="w-full">
       <div className="overflow-hidden rounded-2xl border border-line bg-panel shadow-[0_24px_48px_-24px_rgba(0,0,0,0.18)] transition-shadow has-[textarea:focus-visible]:ring-2 has-[textarea:focus-visible]:ring-accent-ink dark:shadow-none">
@@ -139,7 +148,9 @@ export function HeroDemo() {
         <p key={bubble} className="max-w-xs rounded-2xl rounded-br-sm border border-line bg-panel px-3.5 py-2 text-sm text-muted animate-fade-in">
           <span className="font-medium text-fg">{MASCOT_NAME}</span> {bubble}
         </p>
-        <MascotFigure mood={mood} size={56} className="shrink-0" />
+        <span className={`shrink-0 ${settled ? 'cc-still' : ''}`}>
+          <MascotFigure mood={settled && mood === 'celebrate' ? 'happy' : mood} size={56} />
+        </span>
       </div>
     </div>
   );

@@ -173,7 +173,12 @@ kbd {
 
 /* Typing caret for the landing page demo */
 .cc-caret { display: inline-block; width: 0.55ch; height: 1.1em; vertical-align: -0.15em; background: var(--cc-accent); animation: cc-caret 1s steps(1) infinite; }
+.cc-caret--still { animation: none; }
 @keyframes cc-caret { 50% { opacity: 0; } }
+
+/* A mascot that holds its pose and only comes alive while hovered, so nothing on the
+   home page loops forever. Removing the animation (not pausing it) snaps it back to rest. */
+.cc-still:not(:hover) .cc-mascot * { animation: none; }
 
 @media (prefers-reduced-motion: reduce) {
   *,
